@@ -1,7 +1,7 @@
 const $=q=>document.querySelector(q), $$=q=>[...document.querySelectorAll(q)];
 const get=k=>{try{return localStorage.getItem('folio-'+k)}catch{return null}};
 function save(k,v){try{localStorage.setItem('folio-'+k,v)}catch{}}
-let english=get('lang')==='en',dark=get('theme')==='dark',activePart=-1;
+let english=get('lang')==='en',dark=get('theme')!=='light',activePart=-1;
 const t=(ru,en)=>english?en:ru;
 const model=$('.model'),pop=$('#part'),pins=$$('.pin'),modal=$('dialog');
 const parts=[
