@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; script-src-attr 'none'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Георгий Васильев — проектировщик систем автоматизации</title>
+<meta name="description" content="Георгий Васильев, проектировщик систем автоматизации. Умные дома, домашние кинотеатры и личные проекты. Интерактивная схема манипулятора CoreXY, навыки и резюме.">
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="style.css">
+<script defer src="app.js"></script>
+</head>
+<body>
+<svg aria-hidden="true" class="icons" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="moon" viewBox="0 0 24 24"><path d="M20.7 14A9 9 0 0 1 10 3.3 9 9 0 1 0 20.7 14Z"/></symbol>
+<symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+<symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.3"/><rect x="14" y="3" width="7" height="7" rx="1.3"/><rect x="3" y="14" width="7" height="7" rx="1.3"/><rect x="14" y="14" width="7" height="7" rx="1.3"/></symbol>
+<symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19v-4"/></symbol>
+<symbol id="layers" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
+<symbol id="cube" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></symbol>
+<symbol id="menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="sensor" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 2v3m6-3v3m-6 14v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3M9 9h6v6H9z"/></symbol>
+<symbol id="printer" viewBox="0 0 24 24"><path d="M4 3h16v6l-4 5H8L4 9zM9 14l2 3h2l2-3M4 21h16M4 8h16"/></symbol>
+</defs></svg>
+<header><div class="wrap bar">
+<a href="#home" class="brand"><img src="logo.svg" width="38" height="38" alt=""><span data-en="Georgy Vasiliev">Георгий Васильев</span></a>
+<nav id="navigation"><a href="#home" class="active" data-en="Home">Главная</a><a href="#projects" data-en="Projects">Проекты</a><a href="#skills" data-en="Skills">Навыки</a><a href="#about" data-en="About">Обо мне</a></nav>
+<div class="tools"><button id="lang" aria-label="Switch to English">EN</button><i></i><button class="icon" id="theme" aria-label="Тёмная тема"><svg><use href="#moon"/></svg></button><button class="icon" id="hamburger" aria-controls="navigation" aria-expanded="false" aria-label="Меню"><svg><use href="#menu"/></svg></button></div>
+</div></header>
+<main>
+<section id="home"><div class="wrap intro">
+<div class="copy">
+<p class="eyebrow" data-en="Automation systems designer">Проектировщик систем автоматизации</p>
+<h1><span data-en="Hi, I’m">Привет, я</span> <em data-en="Georgy">Георгий</em></h1>
+<p class="lead" data-en="I design smart homes and home cinemas. My personal projects combine mechanics, electronics and 3D printing.">Проектирую системы автоматизации для умных домов и домашних кинотеатров. В своих проектах совмещаю механику, электронику и 3D‑печать.</p>
+<div class="actions"><a class="btn primary" href="#projects"><svg><use href="#grid"/></svg><span data-en="View projects">Смотреть проекты</span></a><a class="btn resume" href="Georgy-CV-RU.pdf" download><svg><use href="#download"/></svg><span data-en="Download CV">Скачать резюме</span></a></div>
+<div class="reach"><a href="https://t.me/best010ch" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="11" fill="currentColor" stroke="none"/><path fill="var(--bg)" stroke="none" d="M5 11.6 18 6.5q1-.4.8 1l-2 10.1q-.2 1-1.1.4l-5.3-3.8 5-4.8q.4-.5-.3-.1l-6.2 4.1-3.8-1q-.8-.3-.1-.8Z"/></svg>@best010ch</a><a href="mailto:krasheus@gmail.com"><svg viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="15" rx="3"/><path d="m3.5 6 8.5 7 8.5-7"/></svg>krasheus@gmail.com</a></div>
+</div>
+<figure class="model" data-mode="layers">
+<div class="stage">
+<span class="cross tl"></span><span class="cross tr"></span><span class="cross bl"></span><span class="cross br"></span>
+<div class="shadow"></div>
+<img class="base" src="base.webp" fetchpriority="high" alt="Механизм CoreXY" width="1320" height="1110">
+<svg class="guides" viewBox="0 0 440 370"><path d="M51 100v125M245 176v127M390 133v104M191 16v106"/></svg>
+<img class="board" src="board.webp" fetchpriority="high" alt="Игровая пластина с магнитными фигурами" width="1320" height="1110">
+<button class="pin field" data-part="0" aria-label="Игровое поле" aria-expanded="false"><svg><use href="#plus"/></svg></button>
+<button class="pin carriage" data-part="1" aria-label="Электромагнит" aria-expanded="false"><svg><use href="#plus"/></svg></button>
+<button class="pin drive" data-part="2" aria-label="Привод" aria-expanded="false"><svg><use href="#plus"/></svg></button>
+<aside id="part" hidden><button class="icon dismiss" aria-label="Закрыть"><svg><use href="#close"/></svg></button><strong></strong><p></p></aside>
+</div>
+<figcaption><span class="caption" data-en="Tic-tac-toe robot">Робот для игры в крестики‑нолики</span><div class="switch"><button data-mode="layers" aria-pressed="true"><svg><use href="#layers"/></svg><span data-en="Exploded">По слоям</span></button><button data-mode="assembled" aria-pressed="false"><svg><use href="#cube"/></svg><span data-en="Assembled">В сборе</span></button><button data-mode="mechanism" aria-pressed="false"><svg><use href="#sensor"/></svg><span data-en="Drive">Механизм</span></button></div></figcaption>
+</figure>
+</div></section>
+<section class="wrap block" id="projects">
+<div class="section-top"><h2 data-en="Projects">Проекты</h2>
+<div class="filters"><button aria-pressed="true" data-filter="all" data-en="All">Все</button><button aria-pressed="false" data-filter="corexy" data-en="Mechatronics">Мехатроника</button><button aria-pressed="false" data-filter="room" data-en="Audio">Аудио</button><button aria-pressed="false" data-filter="web" data-en="Web">Веб</button></div>
+</div>
+<div class="cards">
+<button class="card" data-id="corexy">
+<span class="art hardware"><img src="detail.webp" alt=""></span>
+<span class="desc"><span class="category" data-en="Diploma project">Дипломный проект</span><strong data-en="CoreXY manipulator">Манипулятор CoreXY</strong><span data-en="Play tic-tac-toe against Minimax and see how a move becomes a pair of motor positions.">Сыграйте в крестики-нолики против Minimax и посмотрите, как ход превращается в команды для двух двигателей.</span></span></button>
+<button class="card" data-id="room">
+<span class="art audio"><svg class="waves" viewBox="0 0 400 240" preserveAspectRatio="none" aria-hidden="true"></svg><img src="audio.webp" alt=""></span>
+<span class="desc"><span class="category" data-en="Home audio">Домашняя аудиосистема</span><strong data-en="Multiroom audio">Мультирум для дома</strong><span data-en="Wired and Bluetooth speakers in different rooms play from one PC. A calculator helps align the sound.">Колонки в разных комнатах играют от одного ПК. Калькулятор помогает выровнять задержки звука.</span></span></button>
+<button class="card" data-id="web">
+<span class="art browser" aria-hidden="true"><span class="window"><span class="toolbar"><i></i><i></i><i></i><b>index.html</b></span><code><span>&lt;section <em>id</em>=<b>"portfolio"</b>&gt;</span>
+  &lt;h1&gt;<u data-en="Hi, I’m Georgy">Привет, я Георгий</u>&lt;/h1&gt;
+  &lt;model <em>type</em>=<b>"CoreXY"</b> /&gt;
+  &lt;projects /&gt;
+&lt;/section&gt;</code></span></span>
+<span class="desc"><span class="category" data-en="Web development">Веб-разработка</span><strong data-en="Portfolio website">Сайт-портфолио</strong><span data-en="An interactive engineering portfolio with an exploded assembly, mini demos and two languages.">Сайт с интерактивной схемой, демонстрациями проектов и переключением языка.</span></span></button>
+</div></section>
+<section class="wrap block" id="skills">
+<h2 data-en="Experience and skills">Опыт и навыки</h2>
+<div class="experience"><div><p class="category" data-en="Current position">Сейчас работаю</p><h3>Hi-Tech House</h3></div><div><h3 data-en="Automation systems designer">Проектировщик систем автоматизации</h3><p data-en="I design automation systems for smart homes and home cinemas.">Проектирую системы автоматизации для умных домов и домашних кинотеатров.</p></div></div>
+<div class="experience"><div><p class="category" data-en="July – August 2025">Июль — август 2025</p><h3 data-en="IRZ JSC, Izhevsk">АО «ИРЗ», Ижевск</h3></div><div><h3 data-en="Design technician">Техник-конструктор</h3><p data-en="I designed circuit board enclosures, routed PCBs and developed interunit shunt cables.">Проектировал корпуса для печатных плат, выполнял трассировку плат и разрабатывал межблочные кабели-шунты.</p></div></div>
+<div class="skill"><svg><use href="#cube"/></svg><h3 data-en="Mechanical design">Механика</h3><p data-en="I calculate loads and design gearboxes, select guides and belt drives, and model parts and assemblies in KOMPAS-3D and Fusion 360.">Рассчитываю нагрузки и редукторы, подбираю направляющие и ременные передачи. Моделирую детали и сборки в КОМПАС‑3D и Fusion 360.</p></div>
+<div class="skill"><svg><use href="#sensor"/></svg><h3 data-en="Electronics and control">Электроника и управление</h3><p data-en="I develop functional and circuit diagrams. For my diploma project I wrote C++ firmware to detect moves and control a two-axis manipulator.">Разрабатываю функциональные и принципиальные электрические схемы. Для дипломного проекта написал прошивку на C++, которая распознаёт ходы и управляет двухкоординатным манипулятором.</p></div>
+<div class="skill"><svg><use href="#printer"/></svg><h3 data-en="3D printing">3D‑печать</h3><p data-en="I started with an ELEGOO Neptune 3 Pro, converted it to Klipper and fitted a Volcano hotend. I now use a QIDI Q2 to prototype and print functional parts for engineering projects.">Начинал с ELEGOO Neptune 3 Pro. Перевёл принтер на Klipper и установил хотэнд Volcano. Сейчас на QIDI Q2 печатаю прототипы и функциональные детали для инженерных проектов.</p></div>
+<div id="software"><div class="striphead"><h3 data-en="Tools I’ve worked with">Программы и инструменты</h3><div class="stripctrl"><button id="still" type="button"></button><button id="seeall" type="button" aria-expanded="false" aria-controls="toolstrip"></button></div></div><div id="toolstrip"><div class="track"></div></div></div>
+</section>
+<section class="wrap block" id="about">
+<div class="who"><h2 data-en="About me">Обо мне</h2><div class="reach"><a href="https://t.me/best010ch" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="11" fill="currentColor" stroke="none"/><path fill="var(--bg)" stroke="none" d="M5 11.6 18 6.5q1-.4.8 1l-2 10.1q-.2 1-1.1.4l-5.3-3.8 5-4.8q.4-.5-.3-.1l-6.2 4.1-3.8-1q-.8-.3-.1-.8Z"/></svg>@best010ch</a><a href="mailto:krasheus@gmail.com"><svg viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="15" rx="3"/><path d="m3.5 6 8.5 7 8.5-7"/></svg>krasheus@gmail.com</a></div><a class="btn resume" href="Georgy-CV-RU.pdf" download><svg><use href="#download"/></svg><span data-en="Download CV">Скачать резюме</span></a></div>
+<div class="bio"><p data-en="I’m Georgy Vasiliev, a mechatronics and robotics graduate of Vyatka State University. At home, I like making things that simplify everyday life. I wanted music to follow me from room to room, so I connected the speakers in several rooms to one computer.">Я Георгий Васильев. Окончил Вятский государственный университет по направлению «Мехатроника и робототехника». Дома люблю делать вещи, которые упрощают мне жизнь. Например, хотелось переходить из комнаты в комнату и продолжать слушать музыку. Так я собрал мультирум, подключив колонки в разных комнатах к одному компьютеру.</p>
+<p data-en="I’m also into radio-controlled cars. One idea I’d like to try is a small test stand where I could swap gears and compare how the gear ratio affects wheel speed.">Ещё я увлекаюсь радиоуправляемыми машинками. Есть идея для следующего проекта — небольшой стенд, на котором можно менять шестерни и сразу видеть, как передаточное число влияет на скорость вращения колёс.</p></div>
+</section>
+</main>
+<footer><div class="wrap"><a class="brand" href="#home"><img src="logo.svg" width="30" height="30" alt=""><span data-en="Georgy Vasiliev">Георгий Васильев</span></a><a href="#home" data-en="Back to top">Наверх</a></div></footer>
+<dialog aria-labelledby="modal-heading"><div class="inside">
+<button class="icon dismiss" aria-label="Закрыть" id="closeModal"><svg><use href="#close"/></svg></button>
+<p class="category" id="status"></p><h2 id="modal-heading"></h2>
+<div id="details"></div>
+<div id="demo"></div>
+</div></dialog>
+</body></html>
