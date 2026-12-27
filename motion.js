@@ -95,17 +95,101 @@ function animateOnceInView(el,play,finish=()=>{}){
  reduce.addEventListener('change',finish);
 }
 
-// Animate the existing strokes, preserving their final outlines and rotations.
-for(const sketch of $$('.stage .note,.stage .handstar,.stage .xo,.art .arrow,.art .orbit,.art .handstar,.art .xo,.who .handstar,h1 .underline,h2 .underline,.section-top .flare')){
-
- if(reduce.matches||!('IntersectionObserver' in window))continue;
- const once=new IntersectionObserver(entries=>{
-  if(!entries.some(entry=>entry.isIntersecting))return;
-  once.disconnect();
-  if(!reduce.matches)sketch.animate([{opacity:0},{opacity:1}],{duration:760,easing:'ease-out'});
- });
- once.observe(sketch);
+// Each absolute M in these drawings starts a new pen stroke. Draw the
+// letters in order instead of revealing all subpaths at the same time.
+function penStrokes(sketch){
+ const strokes=[];
+ for(const path of sketch.querySelectorAll('path')){
+  const parts=path.getAttribute('d').match(/M[^M]+/g);
+  if(!parts)continue;
+  for(const d of parts){
+   const segment=path.cloneNode(false);
+   attr(segment,'d',d);
+   path.before(segment);
+   strokes.push({segment,length:segment.getTotalLength()+10});
+  }
+  path.remove();
+ }
+ return strokes;
 }
+function setupSketches(){
+ if(!('IntersectionObserver' in window)||!Element.prototype.animate)return;
+ const sketches=$$('.stage .note,.stage .handstar,.stage .xo,.art .arrow,.art .orbit,.art .handstar,.art .xo,.who .handstar,h1 .underline,h2 .underline,.section-top .flare');
+ const states=new Map();
+ const easing='cubic-bezier(.33,.05,.22,1)';
+ function cancel(state){
+  for(const animation of state.animations)animation.cancel();
+  state.animations=[];
+ }
+ function draw(sketch,state){
+  const animate=(node,frames,duration,delay=0,curve=easing)=>{
+   state.animations.push(node.animate(frames,{duration,delay,easing:curve,fill:'backwards'}));
+  };
+  if(sketch.matches('.underline')){
+   // The brush line is a filled silhouette, so reveal its original contour.
+   animate(sketch,[{clipPath:'inset(-20% 101% -20% -2%)',opacity:0},
+    {clipPath:'inset(-20% -2% -20% -2%)',opacity:1}],1150);
+  }else if(sketch.matches('.flare')){
+   animate(sketch,[{opacity:0,scale:'.78'},{opacity:1,scale:'1'}],900);
+  }else{
+   const note=sketch.matches('.note');
+   const duration=note?1700:sketch.matches('.arrow')?950:1250;
+   const strokes=state.strokes;
+   const total=strokes.reduce((sum,s)=>sum+s.length,0);
+   let start=0;
+   for(const {segment,length} of strokes){
+    const time=duration*length/total;
+    const dash=length+'px '+length+'px';
+    animate(segment,[{strokeDasharray:dash,strokeDashoffset:length+'px'},
+     {strokeDasharray:dash,strokeDashoffset:'0px'}],time,start,
+     note?'cubic-bezier(.32,.08,.42,1)':'cubic-bezier(.36,.06,.36,1)');
+    start+=time;
+   }
+   animate(sketch,[{opacity:0},{opacity:1}],260);
+  }
+ }
+ const enter=new IntersectionObserver(entries=>{
+  for(const {target, isIntersecting} of entries){
+   const state=states.get(target);
+   if(!isIntersecting||!state.ready||reduce.matches)continue;
+   state.ready=false;
+   target.style.opacity='';
+   draw(target,state);
+   if(state.once)enter.unobserve(target);
+  }
+ });
+ // A small scroll around the edge of the viewport must not restart a drawing.
+ const leave=new IntersectionObserver(entries=>{
+  for(const {target,isIntersecting} of entries){
+   if(isIntersecting||reduce.matches||!target.getClientRects().length)continue;
+   const state=states.get(target);
+   if(state.ready)continue;
+   cancel(state);
+   state.ready=true;
+   target.style.opacity='0';
+  }
+ },{rootMargin:'120px 0px'});
+ for(const sketch of sketches){
+  const once=sketch.matches('h1 .underline,.handstar,.flare');
+  const strokes=sketch.matches('.underline,.flare')?[]:penStrokes(sketch);
+  states.set(sketch,{once,strokes,animations:[],ready:true});
+ }
+ function configure(){
+  enter.disconnect();leave.disconnect();
+  for(const [sketch,state] of states){
+   cancel(state);
+   sketch.style.opacity='';
+   if(reduce.matches||state.once&&!state.ready)continue;
+   state.ready=true;
+   sketch.style.opacity='0';
+   enter.observe(sketch);
+   if(!state.once)leave.observe(sketch);
+  }
+ }
+ configure();
+ reduce.addEventListener('change',configure);
+}
+setupSketches();
 for(const brand of $$('.brand')){
  const mark=brand.querySelector('img');
  const bands=document.createElement('span');
