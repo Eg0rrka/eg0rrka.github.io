@@ -494,7 +494,7 @@ reduce.addEventListener('change',dismissPreview);
  });
  function greeting(){
   dismiss.setAttribute('aria-label',t('Закрыть поздравление','Dismiss greeting'));
-  message.textContent=t('★ Поздравляю! Ты нашёл суперрежим. Ты крут!','★ Super mode unlocked! You rock!')+(get('draw')==='1'?t('  ◆ На равных','  ◆ Perfect match'):'');
+  message.textContent=t('★ Поздравляю! Ты нашёл суперрежим. Ты крут!','★ Super mode unlocked! You rock!');
  }
  $('#lang').addEventListener('click',greeting);
 })();

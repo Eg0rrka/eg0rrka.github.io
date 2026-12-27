@@ -358,7 +358,7 @@ function loop(now){
 }
 })();
 
-// Illustrative interconnect. The overlays highlight signal paths, not a wiring specification.
+// Illustrative PCB and enclosure. Both views use the same board geometry.
 (()=>{
 'use strict';
 const job=$('#irz');
@@ -411,22 +411,18 @@ const channels=repeat(3,i=>{
    <text x="38" y="-11" fill="currentColor">${i+1}</text>
   </g></g>`;
 });
-const wires=repeat(3,i=>{
- const dy=i-1;
- return `<path class="wire" stroke="${leads[i]}" d="M-70 ${222+dy*81}H28Q62 ${222+dy*81} 80 ${222+dy*44}T130 ${222+dy*20}"/>`;
-});
-demo.innerHTML=`<div class="living">
-<svg class="assemblyView" viewBox="0 0 600 444" aria-hidden="true">
-<defs>
+const parts=`<defs>
  <linearGradient id="chromeRim" x1="0" y1="0" x2=".28" y2="1"><stop stop-color="#f8fcff"/><stop offset=".45" stop-color="#9bb3ca"/><stop offset="1" stop-color="#466078"/></linearGradient>
  <linearGradient id="pcbMask" x1="0" x2=".65" y1="0" y2="1"><stop stop-color="#126463"/><stop offset="1" stop-color="#07414c"/></linearGradient>
  <linearGradient id="coverShade" x2=".2" y2="1"><stop stop-color="#556880"/><stop offset="1" stop-color="#20364d"/></linearGradient>
  <radialGradient id="signalBloom"><stop stop-color="#fff" stop-opacity=".85"/><stop offset=".35" stop-color="#aaffea" stop-opacity=".28"/><stop offset="1" stop-color="#aaffea" stop-opacity="0"/></radialGradient>
-</defs>
+</defs>`;
+const base=`
 <rect x="129" y="46" width="443" height="369" rx="29" fill="#071728"/>
 <rect x="129" y="40" width="443" height="365" rx="29" fill="url(#chromeRim)"/>
 <rect x="140" y="52" width="420" height="341" rx="19" fill="#102234"/>
-<rect x="147" y="60" width="406" height="324" rx="16" fill="url(#pcbMask)" stroke="#4a9083" stroke-width="2"/>
+`;
+const board=`<rect x="147" y="60" width="406" height="324" rx="16" fill="url(#pcbMask)" stroke="#4a9083" stroke-width="2"/>
 <g stroke="#409187" stroke-width="3" opacity=".76">
  ${repeat(5,i=>`<path d="M${187+i*14} 70V${117-i*6}L${212+i*14} ${142-i*6}H${239+i*5}M${187+i*14} 374V${327+i*6}L${212+i*14} ${302+i*6}H${239+i*5}"/>`)}
  <path d="M180 153H215L260 198H388L404 182H496L515 163V118M180 292H216L266 243H392L411 262H509V334H440M483 90H314L296 108H256M493 353H315L297 335H256"/>
@@ -442,76 +438,85 @@ ${channels}
 <rect x="131" y="182" width="49" height="80" fill="#334963"/>
 <text x="179" y="163" fill="#c8e3dd">X1</text>
 ${repeat(3,i=>`<path stroke="#f6c571" stroke-width="7" d="M119 ${202+i*20}H195"/><circle cx="202" cy="${202+i*20}" r="5" fill="#efcf83"/>`)}
-<g class="plug">
- <g stroke-width="12">${wires}</g>
- <rect x="94" y="188" width="46" height="68" rx="8" fill="#19273d"/>
- <rect x="111" y="182" width="61" height="80" rx="7" fill="url(#chromeRim)"/>
- ${repeat(4,i=>`<path stroke="#344562" stroke-width="5" d="M${120+i*10} 196v52"/>`)}
- <path d="M157 191H182V253H157Z" fill="#ccd6e2"/>
-</g>
-<g class="lid">
- <rect x="128" y="38" width="445" height="366" rx="28" fill="url(#coverShade)" stroke="#a2b8ca" stroke-width="4"/>
+`;
+const cover=`<rect x="128" y="38" width="445" height="366" rx="28" fill="url(#coverShade)" stroke="#a2b8ca" stroke-width="4"/>
  <rect x="153" y="68" width="394" height="306" rx="15" stroke="#182d42" stroke-width="3"/>
  ${corners}
  ${repeat(2,j=>repeat(9,i=>`<rect x="${211+i*32}" y="${j?304:105}" width="16" height="39" rx="7" fill="#0c1d32"/>`))}
  <path fill="#c0d8ec" transform="translate(316 190) scale(1.7)" d="M10 4h31l-5 8H5zm-6 13h29l-5 8H0zm0 13h31l-5 8H0z"/>
  <rect x="128" y="180" width="13" height="84" fill="#18283e"/>
  ${repeat(3,i=>`<circle cx="488" cy="${188+i*34}" r="9" class="portLamp" color="${leads[i]}"/>`)}
-</g>
-</svg></div>
-<div class="remote">
- <div class="roomTag"></div><h3 id="bench-title"></h3>
- <div class="scenes">${repeat(3,()=>'<button type="button"></button>')}</div>
- <div class="devices">
- ${['M2 7L12 2 22 7 12 12ZM2 12L12 17 22 12M2 17L12 22 22 17','M9 2V7M15 2V7M6 7H18V11A6 6 0 0 1 6 11ZM12 17V22'].map(d=>'<button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg><span></span><small></small><i></i></button>').join('')}
- </div><p role="status"></p></div>`;
-const bio=document.createElement('div');bio.className='irzBio';
-bio.append(...job.children);job.append(bio,demo);
-const nets=demo.querySelectorAll('.net'),lights=demo.querySelectorAll('.portLamp');
-const pins=demo.querySelectorAll('.scenes button'),controls=demo.querySelectorAll('.devices button');
-let selected=0,connected=true,covered=false,pulse;
-function render(animate=false){
- demo.classList.toggle('unplugged',!connected);
- demo.classList.toggle('covered',covered);
- demo.querySelector('.roomTag').textContent=t('ИРЗ · Условный пример','IRZ · Illustrative example');
- demo.querySelector('h3').textContent=t('Путь сигнала','Signal path');
- sign.textContent=t('Проверить цепь ↓','Test the circuit ↓');
- mini.title=mini.lastElementChild.textContent=t('Сменить канал','Next channel');
- pulse?.cancel();
- pins.forEach((b,i)=>{
-  b.textContent=t('Канал ','Channel ')+(i+1);
-  b.setAttribute('aria-pressed',i===selected);
-  nets[i].classList.toggle('live',connected&&i===selected);
-  lights[i].classList.toggle('live',connected&&i===selected);
- });
- if(animate&&connected&&!covered&&!reduce.matches){
-  pulse=nets[selected].querySelector('.movingSignal').animate(
-   [{strokeDashoffset:5,opacity:0},{opacity:1,offset:.12},{opacity:1,offset:.9},{strokeDashoffset:-100,opacity:0}],
-   {duration:1050,delay:260,easing:'ease-in-out'});
- }
- controls.forEach((button,i)=>{
-  button.setAttribute('aria-pressed',i?connected:covered);
-  button.querySelector('span').textContent=i?t('Кабель','Cable'):t('Крышка','Cover');
-  button.querySelector('small').textContent=i?(connected?t('Подключён','Connected'):t('Отключён','Unplugged')):(covered?t('На месте','On'):t('Снята','Off'));
- });
- const n=selected+1;
- demo.querySelector('p').textContent=!connected?
- t('Цепь разомкнута. Подключи кабель к X1, чтобы индикатор снова загорелся.','X1 is unplugged. The circuit is open and the indicator is off. Reconnect the cable to restore the signal.'):
- covered?t('Горит индикатор '+n+'. Сними крышку, чтобы увидеть дорожку на плате.','Indicator '+n+' is on. Remove the cover to see the PCB trace.'):
- t('Контакт '+n+' разъёма X1 → резистор R'+n+' → светодиод '+n+'. Отключи кабель, чтобы разомкнуть цепь.','Pin '+n+' on X1 → resistor R'+n+' → LED '+n+'. Unplug the cable to open the circuit.');
+`;
+
+const casing=document.createElement('section');
+casing.id='enclosure';casing.className='apartment fabric';
+casing.setAttribute('aria-labelledby','irz-name housing-title');
+const caseLink=document.createElement('a');
+caseLink.href='#enclosure';caseLink.className='tryHome';sign.after(caseLink);
+job.append(demo,casing);
+const schematic=repeat(3,i=>`<g transform="translate(0 ${140+i*83})" stroke="${leads[i]}" stroke-width="4">
+ <circle cx="158" r="8"/><path d="M166 0H253M333 0H410M445 0H525V${308-83*i-140}"/>
+ <rect x="253" y="-13" width="80" height="26"/>
+ <path d="M410 -18V18L445 0Z M445 -18V18 M429 -24l18 -18m-10 0h10v10M451 -20l16 -16m-10 0h10v10"/>
+ <g stroke="none" fill="#e1fff6"><text x="158" y="-25">X1.${i+1}</text><text x="293" y="-25">R${i+1}</text><text x="428" y="36">HL${i+1}</text></g></g>`);
+const iso=(y,content)=>`<g transform="translate(300 ${y}) matrix(.77 .32 -.67 .37 0 0) translate(-350 -222)">${content}</g>`;
+const shell=repeat(15,i=>iso(355-i*3,'<rect x="129" y="40" width="443" height="365" rx="29" fill="#405477"/>'))+iso(310,base);
+const top=repeat(5,i=>iso(174-i*3,'<rect x="129" y="40" width="443" height="365" rx="29" fill="#536381"/>'))+iso(159,cover);
+const clips=[
+ `${parts}<g class="diagram">${schematic}<path d="M525 306V352M501 352H549M510 362H540M519 372H531" stroke="#bae5e6" stroke-width="4"/></g>
+ <g class="design">${board}</g>`,
+ `<g class="dims" stroke="#f8c584" stroke-dasharray="6 6" stroke-width="2">
+ <path d="M10 222L280 70 586 197 320 351ZM10 222V340M586 197V319M280 70V180M320 351V464"/>
+ <path d="M17 183L280 35 581 160M17 170V196M581 147V173M280 22V48" stroke-dasharray="none"/></g>
+ <g class="shell">${shell}</g>
+ <g class="insert">${iso(233,board)}</g>
+ <g class="roof">${top}</g>`
+];
+const cards=[demo,casing];
+const steps=[0,0],timers=[null,null];
+function render(i){
+ const card=cards[i],n=steps[i];
+ const labels=i?t(['Размеры','Установка','Сборка'],['Sizing','Mounting','Assembly']):t(['Схема','Размещение','Трассировка'],['Schematic','Placement','Routing']);
+ const notes=i?t(['По габаритам платы определяю размеры корпуса и место для разъёма.','Совмещаю монтажные отверстия платы со стойками основания.','Закрываю корпус и фиксирую крышку четырьмя винтами.'],['Size the enclosure around the PCB and connector.','Align the mounting holes with the standoffs.','Fit the lid and secure it with four screws.']):
+ t(['Определяю связи между разъёмом, резисторами и светодиодами.','Размещаю компоненты на плате и оставляю место под крепёж.','Провожу дорожки от контактов разъёма через резисторы к светодиодам.'],['Define connections between the connector, resistors and LEDs.','Place the components and leave room for fasteners.','Route traces from the connector through the resistors to the LEDs.']);
+ card.dataset.step=n;
+ card.querySelector('.roomTag').textContent=t('ИРЗ · Пример 0','IRZ · Example 0')+(i+1);
+ card.querySelector('h3').textContent=i?t('Разработка корпуса','Enclosure design'):t('Трассировка платы','PCB routing');
+ card.querySelectorAll('.scenes button').forEach((b,k)=>{b.textContent=labels[k];b.setAttribute('aria-pressed',k===n)});
+ card.querySelector('.replay').textContent=timers[i]?t('Ⅱ Пауза','Ⅱ Pause'):n===2?t('↻ Повторить','↻ Replay'):t('▶ Запустить','▶ Play');
+ card.querySelector('p').textContent=notes[n];
 }
-pins.forEach((b,i)=>b.onclick=()=>{selected=i;render(true)});
-controls[0].onclick=()=>{covered=!covered;render(true)};
-controls[1].onclick=()=>{connected=!connected;render(true)};
-mini.onclick=()=>{selected=(selected+1)%3;connected=true;render(true);sign.click()};
-nets.forEach((g,i)=>g.onclick=()=>pins[i].click());
-demo.querySelector('.plug').onclick=()=>controls[1].click();
-demo.querySelector('.lid').onclick=()=>controls[0].click();
-$('#lang').addEventListener('click',()=>render());
-render();
+function stageAt(i,n,play=false){
+ clearTimeout(timers[i]);timers[i]=null;
+ steps[i]=n;
+ if(play&&n<2)timers[i]=setTimeout(()=>stageAt(i,n+1,true),n===0?2150:2600);
+ render(i);
+}
+const observer='IntersectionObserver' in window?new IntersectionObserver(entries=>{
+ for(const e of entries)if(e.intersectionRatio>=.38){
+  observer.unobserve(e.target);if(!reduce.matches)stageAt(cards.indexOf(e.target),0,true);
+ }
+},{threshold:.38}):null;
+cards.forEach((card,i)=>{
+ card.innerHTML=`<div class="living"><svg viewBox="${i?'0 0 600 490':'88 30 524 378'}" class="assemblyView" aria-hidden="true">${clips[i]}</svg></div>
+ <div class="remote"><div class="roomTag"></div><h3 id="${i?'housing-title':'bench-title'}"></h3>
+ <div class="scenes">${repeat(3,()=>'<button type="button"></button>')}</div>
+ <button class="replay" type="button"></button><p role="status"></p></div>`;
+ card.querySelectorAll('.scenes button').forEach((b,k)=>b.onclick=()=>{observer?.unobserve(card);stageAt(i,k)});
+ card.querySelector('.replay').onclick=()=>{observer?.unobserve(card);stageAt(i,steps[i]===2?0:steps[i],!timers[i])};
+ observer?.observe(card);
+});
+function labels(){
+ sign.textContent=t('Плата ↓','PCB ↓');caseLink.textContent=t('Корпус ↓','Enclosure ↓');
+ mini.title=mini.lastElementChild.textContent=t('От схемы до сборки','Design to assembly');
+ render(0);render(1);
+}
+mini.onclick=()=>{sign.click();cards.forEach((card,i)=>{observer?.unobserve(card);stageAt(i,0,true)})};
+labels();$('#lang').addEventListener('click',labels);
+
 })();
 
-// Plan view. Highlight an individual channel or step through the active layout.
+// Plan view with illustrative mixes and individual speaker cues.
 // Optional audio is a stereo cue, not a discrete multichannel output.
 (()=>{
 'use strict';
@@ -530,10 +535,15 @@ const positions={
  SL:[58,171,-1,'Левая боковая','Left surround'],
  SR:[382,171,1,'Правая боковая','Right surround'],
  BL:[146,251,-.7,'Левая тыловая','Back left'],
- BR:[294,251,.7,'Правая тыловая','Back right']
+ BR:[294,251,.7,'Правая тыловая','Back right'],
+ SW2:[372,55,0,'Второй сабвуфер','Second subwoofer'],
+ TL:[134,158,-.62,'Левая потолочная','Top left'],TR:[306,158,.62,'Правая потолочная','Top right'],
+ TFL:[136,111,-.62,'Левая потолочная спереди','Top front left'],TFR:[304,111,.62,'Правая потолочная спереди','Top front right'],
+ TBL:[136,198,-.62,'Левая потолочная сзади','Top back left'],TBR:[304,198,.62,'Правая потолочная сзади','Top back right']
 };
 const layouts=[['L','R','SW'],['L','C','R','SR','SL','SW'],['L','C','R','SR','BR','BL','SL','SW']];
-const names=['2.1','5.1','7.1'];
+layouts.push([...layouts[1],'TL','TR'],[...layouts[2],'TFL','TFR','TBL','TBR']);
+const names=['2.1','5.1','7.1','5.1.2','7.1.4'];
 const channels=Object.keys(positions);
 cinema.innerHTML=`
 <div class="living">
@@ -563,82 +573,74 @@ cinema.innerHTML=`
 </g></svg>
 ${channels.map(id=>'<button type="button" class="speaker">'+id+'</button>').join('')}
 </div></div>
-<div class="remote"><div class="roomTag"></div><h3 id="cinema-title"></h3>
+<div class="remote"><div class="cinemaTag"><div class="roomTag"></div><button class="extraSub" type="button"></button></div><h3 id="cinema-title"></h3>
 <div class="scenes">${names.map(name=>'<button type="button">'+name+'</button>').join('')}</div>
-<div class="audition"><button type="button"></button><button type="button"></button></div>
+<div class="mixes">${[0,1,2,3].map(()=>'<button type="button"></button>').join('')}</div>
 <p role="status"></p></div>`;
 for(const card of document.querySelectorAll('.experience > .apartment')){
  card.querySelector('.scenes').before(card.querySelector('.living'));
 }
 const select=q=>cinema.querySelector(q);
 const speakers=Array.from(cinema.querySelectorAll('.speaker')),buttons=Array.from(cinema.querySelectorAll('.scenes button'));
-const [test,sound]=cinema.querySelectorAll('.audition button');
-let layout=1,selected='L',timer=null,audio=null,audible=false,failed=false;
-function cue(){
- if(!audible||!audio)return;
- const time=audio.currentTime,osc=audio.createOscillator(),gain=audio.createGain();
- const pan=audio.createStereoPanner();
- pan.pan.value=positions[selected][2];
- osc.frequency.value=selected==='SW'?115:490;
- gain.gain.setValueAtTime(0,time);
- gain.gain.linearRampToValueAtTime(.065,time+.022);
- gain.gain.exponentialRampToValueAtTime(.0001,time+.35);
- osc.connect(gain).connect(pan).connect(audio.destination);
- osc.start(time);osc.stop(time+.37);
-}
+const mixes=Array.from(cinema.querySelectorAll('.mixes button'));
+let layout=4,mix=3,solo=null,audio,dual=true;
+const sub=select('.extraSub');
+sub.onclick=()=>{dual=!dual;solo=null;display()};
 function display(){
- const active=layouts[layout];
+ const active=dual?[...layouts[layout],'SW2']:layouts[layout];
+ const bass=active.filter(id=>id.startsWith('SW'));
+ sub.textContent=t('Сабвуферы · ','Subs · ')+bass.length;
+ sub.setAttribute('aria-pressed',dual);
+ sub.title=t('Переключить один или два сабвуфера','Switch between one and two subs');
+ const playing=solo?[solo]:[
+  layout?['C']:['L','R'],['L','R',...bass],
+  layout?active.filter(id=>!['L','R','C'].includes(id)):active,active.filter(id=>id.startsWith('T'))
+ ][mix];
  link.textContent=t('Кинотеатр ↓','Cinema ↓');
- select('.roomTag').textContent=t('Hi-Tech House · Акустика','Hi-Tech House · Audio');
+ select('.roomTag').textContent=layout>2?'Dolby Atmos · '+names[layout].replace('.1.',dual?'.2.':'.1.'):t('Hi-Tech House · Акустика','Hi-Tech House · Audio');
  select('h3').textContent=t('Домашний кинотеатр','Home cinema');
- buttons.forEach((b,i)=>b.setAttribute('aria-pressed',layout===i));
+ buttons.forEach((b,i)=>{b.textContent=names[i].replace('.1',dual?'.2':'.1');b.setAttribute('aria-pressed',layout===i)});
+ mixes.forEach((b,i)=>{
+  b.hidden=i===3&&layout<3;b.textContent=t(['Диалог','Музыка','Эффекты','Сверху'],['Dialogue','Music','Effects','Above'])[i];
+  b.setAttribute('aria-pressed',!solo&&mix===i);
+ });
  let rays='';
  speakers.forEach((b,i)=>{
   const id=channels[i];
   b.hidden=!active.includes(id);
   if(b.hidden)return;
-  const [x,y,,ru,en]=positions[id],v=layout===1&&['SL','SR'].includes(id)?224:y;
+  const [x,y,,ru,en]=positions[id],v=(layout===1||layout===3)&&['SL','SR'].includes(id)?224:y;
   b.style.left=(x/4.4)+'%';b.style.top=(v/2.86)+'%';
-  b.title=t(ru,en);b.setAttribute('aria-label',id+' · '+b.title);
-  b.setAttribute('aria-pressed',id===selected);
-  rays+='<path d="M'+x+' '+v+'L220 164" stroke="'+(id===selected?'#cfa9ff':'#8c83bc66')+'" stroke-width="'+(id===selected?3:1.5)+'" stroke-dasharray="5 6"/>';
+  b.classList.toggle('overhead',id.startsWith('T'));b.textContent=id==='SW'&&dual?'SW1':id;b.title=t(ru,en);b.setAttribute('aria-label',b.textContent+' · '+b.title);
+  const on=playing.includes(id);
+  b.setAttribute('aria-pressed',on);
+  if(on){
+   const angle=Math.atan2(164-v,220-x)*180/Math.PI;
+   rays+=`<g transform="translate(${x} ${v}) rotate(${angle})">
+    <path d="M0 0H${Math.hypot(220-x,164-v)}" stroke="#bea7ff" stroke-width="2" stroke-dasharray="4 6"/>
+    ${[33,46,59].map((r,j)=>`<path class="waveArc w${j}" d="M${r} -${r*.32}q${r*.21} ${r*.32} 0 ${r*.64}" stroke="#ffdf92" stroke-linecap="round" stroke-width="4"/>`).join('')}</g>`;
+  }
  });
  select('.soundRays').innerHTML=rays;
- test.textContent=timer?t('■ Стоп','■ Stop'):t('▶ Проверить каналы','▶ Test channels');
- sound.textContent=audible?t('Звук вкл.','Sound on'):t('Звук выкл.','Sound off');
- sound.setAttribute('aria-pressed',audible);
- const [, , ,ru,en]=positions[selected];
- select('p').textContent=selected+' · '+t(ru,en)+'. '+(failed?t('Аудио недоступно.','Audio unavailable.'):audible?t('Демонстрация в стерео.','Stereo preview.'):t('Нажми на колонку или запусти проверку.','Select a speaker or run the test.'));
+ select('p').textContent=solo?solo+' · '+t(positions[solo][3],positions[solo][4])+t('. Нажми ещё раз, чтобы вернуться к сцене.','. Tap again to restore the scene.'):
+ t('Активны · ','Playing · ')+playing.map(id=>id==='SW'&&dual?'SW1':id).join(' + ')+'. '+(layout>2?t('Бирюзовые — на потолке. ','Teal speakers are overhead. '):'')+t('Нажатие — стереопроба.','Tap for a stereo cue.');
 }
-function stop(){clearInterval(timer);timer=null}
-function choose(id){stop();selected=id;display();cue()}
-buttons.forEach((b,i)=>b.onclick=()=>{
- layout=i;choose(['L','SL','BL'][i]);
-});
-speakers.forEach((b,i)=>b.onclick=()=>choose(channels[i]));
-test.onclick=()=>{
- if(timer){stop();display();return}
- let n=0;
- selected=layouts[layout][0];
- timer=setInterval(()=>{
-  if(++n===layouts[layout].length){stop();display();return}
-  selected=layouts[layout][n];display();cue();
- },1250);
- display();cue();
-};
-sound.onclick=async()=>{
- if(audible){audible=false;display();return}
+buttons.forEach((b,i)=>b.onclick=()=>{layout=i;if(i<3&&mix===3)mix=2;solo=null;display()});
+mixes.forEach((b,i)=>b.onclick=()=>{mix=i;solo=null;display()});
+speakers.forEach((b,i)=>b.onclick=async()=>{
+ solo=solo===channels[i]?null:channels[i];display();
+ if(!solo)return;
+ const id=solo;
  try{
-  audio??=new AudioContext();
-  await audio.resume();
-  if(!audio.createStereoPanner)throw Error('No stereo output');
-  audible=true;failed=false;cue();
- }catch{audible=false;failed=true}
- display();
-};
-function leave(){if(timer||audible){stop();audible=false;display()}}
-document.addEventListener('visibilitychange',()=>{if(document.hidden)leave()});
-if('IntersectionObserver' in window)new IntersectionObserver(([entry])=>{if(!entry.isIntersecting)leave()}).observe(cinema);
+  audio??=new AudioContext();await audio.resume();
+  if(id!==solo)return;
+  const time=audio.currentTime,osc=audio.createOscillator(),gain=audio.createGain(),pan=audio.createStereoPanner();
+  pan.pan.value=positions[id][2];osc.frequency.value=id.startsWith('SW')?115:490;
+  gain.gain.setValueAtTime(0,time);gain.gain.linearRampToValueAtTime(.065,time+.022);
+  gain.gain.exponentialRampToValueAtTime(.0001,time+.35);
+  osc.connect(gain).connect(pan).connect(audio.destination);osc.start(time);osc.stop(time+.37);
+ }catch{select('p').textContent=t('Стереопроба недоступна.','Stereo cue unavailable.')}
+});
 $('#lang').addEventListener('click',display);
 display();
 })();

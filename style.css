@@ -761,3 +761,47 @@ dialog.arcade{width:min(650px,95vw);background:#07162e;border:2px solid #59deff;
 .unlock button{flex-shrink:0;width:38px;height:38px;color:#99f5ff;font:700 24px/1 monospace;background:#103857;border:1px solid #5895af}
 .unlock button:hover{color:#051d3a;background:#78e8ff}
 @media(max-width:1120px){.unlock:not([hidden]){bottom:112px;max-width:92vw;font-size:.91rem}}
+
+.cinemaTag,.mixes{display:flex;align-items:center;justify-content:space-between;gap:5px}
+.extraSub{font:700 .77rem Consolas,monospace;color:#d9caff;border:1px solid #aa91f577;border-radius:20px;padding:5px 9px;margin:-7px 0}
+.extraSub:after{content:" ⇄"}
+.mixes button,.replay{min-height:54px;border-radius:10px;background:#ffffff09;border:1px solid #aebdec44;font-weight:600;font-size:clamp(.76rem,1.05vw,.98rem)}
+.mixes button{flex:1}
+.mixes button[aria-pressed=true]{background:#6841ad88;border-color:#b28afa}
+.mixes button:hover,.extraSub:hover,.replay:hover{border-color:white}
+.speaker.overhead{border-color:#59e7dc;color:#79ffef;border-radius:50%}
+.speaker.overhead[aria-pressed=true]{color:#102a38;background:#8bfff6;box-shadow:0 0 16px #68fff488}
+@media(prefers-reduced-motion:no-preference){
+ .waveArc{animation:arcFlow 1.55s ease-in-out 2}
+ .waveArc.w1{animation-delay:.19s}.waveArc.w2{animation-delay:.38s}
+ @keyframes arcFlow{0%,100%{opacity:1}50%{opacity:.13}}
+}
+.fabric{background:#211b23}
+.fabric .roomTag{color:#ffcb98}
+.fabric .scenes button[aria-pressed=true]{background:#ffbf87;color:#221c31;border-color:transparent}
+.fabric:before{background:radial-gradient(ellipse at 42% 34%,#8d593f77,transparent 65%),linear-gradient(90deg,#ffdaa616 1px,transparent 1px),linear-gradient(#ffdaa616 1px,transparent 1px);background-size:auto,32px 32px,32px 32px}
+#irz .assemblyView .net{cursor:default}
+#irz .trackLine{stroke:currentColor;stroke-dasharray:330;stroke-dashoffset:0}
+#irz .led{fill:currentColor}
+#irz .assemblyView :is(.diagram,.design,.shell,.insert,.roof,.dims){transition:transform 1.15s cubic-bezier(.33,.05,.22,1),opacity .65s}
+.bench[data-step="0"] .design,.bench:not([data-step="0"]) .diagram,.fabric:not([data-step="0"]) .dims{opacity:0}
+#irz .bench:not([data-step="2"]) .trackLine{stroke-dashoffset:330}
+#irz .bench:not([data-step="2"]) .net>path:first-child{stroke-dasharray:4 8;stroke-width:3;stroke:#96cdc4}
+#irz .bench[data-step="2"] .trackLine{transition:stroke-dashoffset 1.35s ease-in-out}
+#irz .bench[data-step="2"] .net:nth-of-type(even) .trackLine{transition-delay:.22s}
+.fabric[data-step="0"] :is(.shell,.roof){opacity:0}
+.fabric[data-step="0"] .insert{transform:translateY(-28px)}
+.fabric[data-step="1"] .roof{transform:translateY(-5px);opacity:.84}
+.fabric[data-step="1"] .insert,.fabric[data-step="2"] .insert{transform:translateY(62px)}
+.fabric[data-step="2"] .roof{transform:translateY(133px)}
+.fabric .assemblyView{transition:transform 1.15s ease}
+.fabric[data-step="2"] .assemblyView{transform:translateY(-12%)}
+@media(max-width:980px){
+ #irz .scenes button,.mixes button{font-size:.77rem}
+ .cinemaTag .roomTag,.extraSub{font-size:.67rem;letter-spacing:0}
+}
+@media(max-width:390px){
+ #irz .scenes button,.mixes button{font-size:.68rem}
+ .extraSub{padding:5px}.cinemaTag .roomTag,.extraSub{font-size:.62rem}
+ .theater .scenes{gap:4px}
+}
