@@ -179,10 +179,31 @@ $$('.filters button').forEach(b=>b.onclick=()=>{
  $$('.filters button').forEach(x=>x.setAttribute('aria-pressed',x===b));
  $$('.card').forEach(x=>x.hidden=b.dataset.filter!=='all'&&x.dataset.id!==b.dataset.filter);updateNav()
 });
-for(let i=0;i<100;i++){
- const h=7+62*(.5+.5*Math.sin(i*.27))*(.3+.7*Math.abs(Math.sin(i*1.67)));
- $('.waves').insertAdjacentHTML('beforeend','<path d="M'+i*4+' '+(120-h)+'v'+h*2+'"/>')
+function setupWaveform(){
+ const waves=$('.waves'),card=waves.closest('.card');
+ for(let i=0;i<100;i++){
+  const h=7+62*(.5+.5*Math.sin(i*.27))*(.3+.7*Math.abs(Math.sin(i*1.67)));
+  const bar=document.createElementNS('http://www.w3.org/2000/svg','path');
+  bar.setAttribute('d','M'+(2+i*4)+' '+(120-h)+'v'+h*2);
+  // Match the delay of bars at the same distance from the speaker pair.
+  bar.style.animationDelay=Math.abs(i-49.5)*16+'ms';
+  waves.append(bar);
+ }
+ const play=()=>{if(!reduce.matches)waves.classList.add('pulse')};
+ const stop=()=>waves.classList.remove('pulse');
+ waves.firstElementChild.addEventListener('animationend',stop);
+ if('IntersectionObserver' in window){
+  const observer=new IntersectionObserver(([entry])=>{
+   if(entry.intersectionRatio>=.45)play();
+   else if(!entry.isIntersecting)stop();
+  },{threshold:[0,.45]});
+  observer.observe(waves);
+ }
+ card.addEventListener('pointerenter',play);
+ card.addEventListener('focus',play);
+ reduce.addEventListener('change',stop);
 }
+setupWaveform();
 const cases={
 corexy:{
  status:['Дипломный проект · ВятГУ','Diploma project · Vyatka State University'],
