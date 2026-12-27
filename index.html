@@ -6,9 +6,25 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Георгий Васильев — проектировщик систем автоматизации</title>
 <meta name="description" content="Георгий Васильев, проектировщик систем автоматизации. Умные дома, домашние кинотеатры и личные проекты. Интерактивная схема манипулятора CoreXY, навыки и резюме.">
+<link rel="canonical" href="https://eg0rrka.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:url" content="https://eg0rrka.github.io/">
+<meta property="og:title" content="Георгий Васильев — проектировщик систем автоматизации">
+<meta property="og:description" content="Сыграйте в крестики-нолики с роботом CoreXY, загляните под игровое поле и посмотрите, как синхронизировать звук в двух комнатах.">
+<meta property="og:image" content="https://eg0rrka.github.io/portfolio-xy.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Инженерное портфолио Георгия Васильева. Робот для игры в крестики-нолики в разобранном виде.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Георгий Васильев — инженерное портфолио">
+<meta name="twitter:description" content="Автоматизация умных домов, мехатроника и домашние проекты.">
+<meta name="twitter:image" content="https://eg0rrka.github.io/portfolio-xy.jpg">
+<meta name="twitter:image:alt" content="Георгий Васильев и проект робота CoreXY">
 <link rel="icon" href="logo.svg">
-<link rel="stylesheet" href="style.css?v=poster1">
-<script defer src="app.js?v=poster1"></script>
+<link rel="stylesheet" href="style.css?v=xy2">
+<script defer src="app.js?v=xy2"></script>
 </head>
 <body>
 <svg aria-hidden="true" class="icons" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -23,11 +39,17 @@
 <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
 <symbol id="sensor" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 2v3m6-3v3m-6 14v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3M9 9h6v6H9z"/></symbol>
 <symbol id="printer" viewBox="0 0 24 24"><path d="M4 3h16v6l-4 5H8L4 9zM9 14l2 3h2l2-3M4 21h16M4 8h16"/></symbol>
+<filter id="cyanotype" color-interpolation-filters="sRGB">
+  <feColorMatrix values=".09 .23 .05 0 .025  .16 .42 .07 0 .16  .16 .42 .08 0 .31  0 0 0 1 0" result="wash"/>
+  <feConvolveMatrix in="SourceGraphic" order="3" kernelMatrix="0 -2 0 -2 8 -2 0 -2 0" divisor="1" result="edges"/>
+  <feColorMatrix in="edges" values="0 0 0 0 .6  0 0 0 0 .95  0 0 0 0 1  .3 .65 .15 .55 0"/>
+  <feMerge><feMergeNode in="wash"/><feMergeNode/></feMerge>
+</filter>
 </defs></svg>
 <header><div class="wrap bar">
 <a href="#home" class="brand"><img src="logo.svg" width="38" height="38" alt=""><span data-en="Georgy Vasiliev">Георгий Васильев</span></a>
 <nav id="navigation"><a href="#home" class="active"><span data-en="Home">Главная</span><svg aria-hidden="true" focusable="false" class="draw scratch" viewBox="0 0 160 30"><path fill-rule="evenodd" stroke="none" fill="currentColor" d="M3 15Q64 -1 147 8L138 10 158 15Q98 7 11 22L39 14Z"/><path fill="none" stroke="currentColor" stroke-width="2" d="M50 20Q97 12 128 15"/></svg></a><a href="#projects"><span data-en="Projects">Проекты</span><svg aria-hidden="true" focusable="false" class="draw scratch" viewBox="0 0 160 30"><path fill-rule="evenodd" stroke="none" fill="currentColor" d="M3 15Q64 -1 147 8L138 10 158 15Q98 7 11 22L39 14Z"/><path fill="none" stroke="currentColor" stroke-width="2" d="M50 20Q97 12 128 15"/></svg></a><a href="#skills"><span data-en="Skills">Навыки</span><svg aria-hidden="true" focusable="false" class="draw scratch" viewBox="0 0 160 30"><path fill-rule="evenodd" stroke="none" fill="currentColor" d="M3 15Q64 -1 147 8L138 10 158 15Q98 7 11 22L39 14Z"/><path fill="none" stroke="currentColor" stroke-width="2" d="M50 20Q97 12 128 15"/></svg></a><a href="#about"><span data-en="About">Обо мне</span><svg aria-hidden="true" focusable="false" class="draw scratch" viewBox="0 0 160 30"><path fill-rule="evenodd" stroke="none" fill="currentColor" d="M3 15Q64 -1 147 8L138 10 158 15Q98 7 11 22L39 14Z"/><path fill="none" stroke="currentColor" stroke-width="2" d="M50 20Q97 12 128 15"/></svg></a></nav>
-<div class="tools"><a class="message" href="https://t.me/best010ch" target="_blank" rel="noopener noreferrer" aria-label="Telegram"><svg aria-hidden="true" focusable="false" class="draw plane" viewBox="0 0 24 24"><path fill-rule="evenodd" stroke="none" fill="currentColor" d="M1 11 22 3Q24 2 23 6L20 21Q19.5 23 17 21L11 17Q10 16 11 15L19 7 8 14 2 13Q0 12 1 11Z"/></svg></a><button id="lang" aria-label="Switch to English">EN</button><i></i><button class="icon" id="theme" aria-label="Тёмная тема"><svg><use href="#moon"/></svg></button><button class="icon" id="hamburger" aria-controls="navigation" aria-expanded="false" aria-label="Меню"><svg><use href="#menu"/></svg></button></div>
+<div class="tools"><a class="message" href="https://t.me/best010ch" target="_blank" rel="noopener noreferrer" aria-label="Telegram"><svg aria-hidden="true" focusable="false" class="draw plane" viewBox="0 0 24 24"><path fill-rule="evenodd" stroke="none" fill="currentColor" d="M1 11 22 3Q24 2 23 6L20 21Q19.5 23 17 21L11 17Q10 16 11 15L19 7 8 14 2 13Q0 12 1 11Z"/></svg></a><button id="lang" aria-label="Switch to English">EN</button><i></i><button hidden id="exitDraft"><svg aria-hidden="true"><use href="#grid"/></svg><span data-en="Exit blueprint">Выйти из чертежа</span><svg aria-hidden="true"><use href="#close"/></svg></button><button class="icon" id="theme" aria-label="Тёмная тема"><svg><use href="#moon"/></svg></button><button class="icon" id="hamburger" aria-controls="navigation" aria-expanded="false" aria-label="Меню"><svg><use href="#menu"/></svg></button></div>
 </div></header>
 <main>
 <section id="home"><div class="wrap intro">
@@ -41,7 +63,15 @@
 <div class="shadow"></div>
 <img class="base" src="base.webp" fetchpriority="high" alt="Механизм CoreXY" width="1320" height="1110">
 <svg class="guides" viewBox="0 0 440 370"><path d="M51 100v125M245 176v127M390 133v104M191 16v106"/></svg>
-<img class="board" src="board.webp" fetchpriority="high" alt="Игровая пластина с магнитными фигурами" width="1320" height="1110">
+<img class="board plate" src="plate.webp" fetchpriority="high" alt="Игровая пластина с магнитными фигурами" width="1320" height="1110">
+<img class="board pieces" src="pieces.webp" fetchpriority="high" alt="" width="1320" height="1110">
+<svg class="draft" aria-hidden="true" viewBox="0 0 440 370">
+ <path d="M0 22V0H22M418 0H440V22M0 348V370H22M418 370H440V348M215 0h10m-5 -5v10M215 370h10m-5 -5v10"/>
+ <path stroke-dasharray="10 4 2 4" opacity=".58" d="M0 185H440M220 0V370"/>
+ <g transform="translate(48 329)"><path d="M0 0v-38l-3 6m3 -6 3 6M0 0l38 14 -6 -5m6 5 -8 1M0 0l-28 19 4 -7m-4 7 8 -1"/><circle r="3" fill="currentColor"/></g>
+ <g fill="currentColor" stroke="none"><text x="44" y="284">Z</text><text x="92" y="350">X</text><text x="8" y="359">Y</text>
+ <text x="10" y="19">01 / COREXY</text><text x="389" y="360">ISO</text></g>
+</svg>
 <button class="pin field" data-part="0" aria-label="Игровое поле" aria-expanded="false"><svg><use href="#plus"/></svg></button>
 <button class="pin carriage" data-part="1" aria-label="Электромагнит" aria-expanded="false"><svg><use href="#plus"/></svg></button>
 <button class="pin drive" data-part="2" aria-label="Привод" aria-expanded="false"><svg><use href="#plus"/></svg></button>
@@ -77,8 +107,11 @@
 </div></section>
 <section class="wrap block" id="about">
 <div class="who"><h2><span data-en="About me">Обо мне</span><svg aria-hidden="true" focusable="false" class="draw handstar" viewBox="0 0 108 102"><path fill="none" stroke="currentColor" stroke-width="5.7" d="M8 60L98 21L39 94L51 6L87 90L11 58L90 22"/><path fill="none" stroke="currentColor" stroke-width="2.1" d="M24 50L58 34M49 10L47 39M74 83L40 71"/></svg></h2><div class="reach"><a href="https://t.me/best010ch" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="11" fill="currentColor" stroke="none"/><path fill="var(--bg)" stroke="none" d="M5 11.6 18 6.5q1-.4.8 1l-2 10.1q-.2 1-1.1.4l-5.3-3.8 5-4.8q.4-.5-.3-.1l-6.2 4.1-3.8-1q-.8-.3-.1-.8Z"/></svg>@best010ch</a><a href="mailto:krasheus@gmail.com"><svg viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="15" rx="3"/><path d="m3.5 6 8.5 7 8.5-7"/></svg>krasheus@gmail.com</a></div><a class="btn resume" href="Georgy-CV-RU.pdf" download><span data-en="Download CV">Скачать резюме</span><svg><use href="#download"/></svg></a></div>
-<div class="bio"><p data-en="I’m Georgy Vasiliev, a mechatronics and robotics graduate of Vyatka State University. At home, I like making things that simplify everyday life. I wanted music to follow me from room to room, so I connected the speakers in several rooms to one computer.">Я Георгий Васильев. Окончил Вятский государственный университет по направлению «Мехатроника и робототехника». Дома люблю делать вещи, которые упрощают мне жизнь. Например, хотелось переходить из комнаты в комнату и продолжать слушать музыку. Так я собрал мультирум, подключив колонки в разных комнатах к одному компьютеру.</p>
-<p data-en="I’m also into radio-controlled cars. One idea I’d like to try is a small test stand where I could swap gears and compare how the gear ratio affects wheel speed.">Ещё я увлекаюсь радиоуправляемыми машинками. Есть идея для следующего проекта — небольшой стенд, на котором можно менять шестерни и сразу видеть, как передаточное число влияет на скорость вращения колёс.</p></div>
+<div class="bio">
+<p data-en="I design automation systems for smart homes and home cinemas at Hi-Tech House. I studied mechatronics and robotics at Vyatka State University.">В Hi-Tech House я проектирую системы автоматизации для умных домов и домашних кинотеатров. Окончил Вятский государственный университет по направлению «Мехатроника и робототехника».</p>
+<p data-en="For my graduation project, I designed a tic-tac-toe robot that detects moves without a camera. I modelled the CoreXY mechanism, designed the electronics and wrote the firmware in C++. The controller compares Hall sensor readings to identify the player’s move and directs a magnetic gripper beneath the board.">Для дипломного проекта я разработал робота, который играет в крестики-нолики и распознаёт ходы без камеры. Смоделировал механизм CoreXY, спроектировал электронику и написал прошивку на C++. Контроллер сравнивает показания датчиков Холла, определяет ход игрока и управляет магнитным захватом под полем.</p>
+<p data-en="I also work on home automation and audio projects. I built a multi-room audio system that feeds wired and Bluetooth speakers from one computer. I’m now working on synchronising the sound where both rooms can be heard.">Один из моих домашних проектов — мультирум. Я подключил проводные и Bluetooth-колонки в разных комнатах к одному компьютеру. Сейчас работаю над синхронизацией звука там, где слышны обе системы.</p>
+</div>
 </section>
 </main>
 <footer><div class="wrap"><a class="brand" href="#home"><img src="logo.svg" width="30" height="30" alt=""><span data-en="Georgy Vasiliev">Георгий Васильев</span></a><a href="#home" class="up"><span data-en="Back to top">Наверх</span> ↑</a></div></footer>

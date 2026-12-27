@@ -373,3 +373,50 @@ dialog{border:1px solid var(--line);border-radius:16px}
  .tape>div{padding-right:clamp(24px,3.5vw,58px);animation:postertape 40s linear infinite}
  @keyframes postertape{to{transform:translateX(-50%)}}
 }
+
+/* All three images share the original camera. The pins travel with their parts. */
+.stage .pieces{filter:drop-shadow(0 3px 2px #07183840)}
+.model.auto .stage :is(img,.pin,.shadow,.guides){transition:none}
+.model.auto .stage .base,.model.auto .stage .shadow{transform:translateY(calc(-7% * var(--frame)))}
+.model.auto .stage .plate{transform:translateY(calc(-3% + 18% * var(--field)))}
+.model.auto .stage .pieces{transform:translateY(calc(-3% + 18% * var(--pieces)))}
+.model.auto .stage .guides{opacity:calc(.78 - var(--frame))}
+.model.auto .stage .field{top:calc(13% + 18% * var(--field))}
+.model.auto .stage .drive{top:calc(50% - 5% * var(--frame));left:calc(88% + 3% * var(--frame))}
+.model.auto .stage .carriage{top:calc(59% - 7% * var(--frame));opacity:calc(1.7 - 3 * var(--field))}
+.brand{touch-action:manipulation;user-select:none}
+
+/* Engineer's easter egg */
+.draft{display:none}
+:root.blueprint{
+ --ink:#f2fcff;--soft:#d1ebfa;--faint:#a5d5ef;--line:#71ccfc63;--bg:#072e52;
+ --blue:#83ecff;--electric:#78e8ff;--brand:#0862a0;--light:#0a3b65;--tint:#114873;
+ color-scheme:dark
+}
+.blueprint body{
+ background-image:linear-gradient(#8edbff20 1px,transparent 1px),linear-gradient(90deg,#8edbff20 1px,transparent 1px),
+ linear-gradient(#8edbff0b 1px,transparent 1px),linear-gradient(90deg,#8edbff0b 1px,transparent 1px);
+ background-size:100px 100px,100px 100px,20px 20px,20px 20px
+}
+.blueprint :is(.stage .draw,.stage .dots,.stage .shadow,.art .draw,.art:before){display:none}
+.blueprint .draft{position:absolute;display:block;width:100%;height:100%;inset:0;pointer-events:none;overflow:visible;color:var(--blue);stroke-width:1;font:12px Consolas,monospace}
+.blueprint .stage img,.blueprint .art img{filter:url(#cyanotype)}
+.blueprint .stage{cursor:crosshair}
+.blueprint .stage .guides{stroke:var(--blue)}
+.blueprint .brand img{filter:brightness(1.75) saturate(.5)}
+.blueprint .caption,.blueprint .category,.blueprint .tape,.blueprint .card .cta{font-family:Consolas,monospace}
+.blueprint .art{outline:1px dashed var(--line);outline-offset:3px}
+.blueprint .tape{transform:none;border-block:1px solid var(--blue);background:#073159}
+.blueprint .btn,.blueprint .message{border:1px solid var(--blue);border-radius:3px}
+.blueprint .switch{background:none}
+.blueprint .wrap.block{border-top:1px dashed var(--line)}
+.blueprint #theme{display:none}
+#exitDraft{display:flex;align-items:center;gap:7px;min-height:36px;border:1px solid var(--blue);color:var(--ink);padding:6px 10px;font:600 14px/1.3 Consolas,monospace}
+#exitDraft svg{width:18px;height:18px;color:var(--blue)}
+#exitDraft:hover{background:#0b4e7a}
+.blueprint .actions .resume{border:0}
+@media(max-width:1180px){
+ #exitDraft{width:34px;padding:0;justify-content:center}
+ #exitDraft svg:first-child{display:none}
+ #exitDraft span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+}

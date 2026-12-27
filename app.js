@@ -11,17 +11,128 @@ const parts=[
 ];
 function showPart(i){
   activePart=i;
+  if(i>=0)stopAssembly();
   pins.forEach((pin,n)=>pin.setAttribute('aria-expanded',n===i));
   pop.hidden=i<0;
+  if(i<0)followScroll();
   if(i>=0){$('#part strong').textContent=t(...parts[i][0]);$('#part p').textContent=t(...parts[i][1])}
 }
 pins.forEach((pin,i)=>pin.onclick=()=>showPart(i===activePart?-1:i));
 $('#part .dismiss').onclick=()=>{pins[activePart]?.focus();showPart(-1)};
-$$('.switch button').forEach(button=>button.onclick=()=>{
-  const mode=button.dataset.mode;
-  model.dataset.mode=mode;showPart(-1);
-  pins[0].hidden=mode==='mechanism';pins[1].hidden=mode==='assembled';
-  $$('.switch button').forEach(b=>b.setAttribute('aria-pressed',b===button))
+const views=$$('.switch button');
+function setView(mode){
+ model.dataset.mode=mode;
+ pins[0].hidden=mode==='mechanism';
+ pins[1].hidden=mode==='assembled';
+ views.forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode));
+}
+
+// The three layers share one orthographic projection and the same origin.
+const stage=$('.stage'),header=$('header'),reduce=matchMedia('(prefers-reduced-motion: reduce)');
+const clamp01=n=>Math.min(1,Math.max(0,n));
+function easeBetween(x,from,to){
+ const u=clamp01((x-from)/(to-from));
+ return u*u*(3-2*u);
+}
+function assemblyPose(p){
+ return [easeBetween(p,0,.78),easeBetween(p,.09,.83),easeBetween(p,.38,1)];
+}
+let manualView=false, progress=0, destination=0, animation=0, previousTime=0;
+function drawAssembly(p){
+ const [frame,field,pieces]=assemblyPose(p);
+ stage.style.setProperty('--frame',frame);
+ stage.style.setProperty('--field',field);
+ stage.style.setProperty('--pieces',pieces);
+ const mode=p>=.995?'assembled':'layers';
+ if(model.dataset.mode!==mode)setView(mode);
+ const covered=field>.58;
+ if(covered && activePart===1)showPart(-1);
+ pins[1].hidden=covered;
+}
+function advanceAssembly(time){
+ const elapsed=Math.max(0,Math.min(64,time-previousTime));
+ previousTime=time;
+ progress+=(destination-progress)*(1-Math.exp(-elapsed/66));
+ if(Math.abs(destination-progress)<.001)progress=destination;
+ drawAssembly(progress);
+ animation=progress===destination?0:requestAnimationFrame(advanceAssembly);
+}
+function followScroll(){
+ if(reduce.matches)return;
+ const rect=stage.getBoundingClientRect();
+ // Respect a manual view until the visitor has left the model.
+ if(manualView || activePart!==-1){
+  if(rect.bottom>0)return;
+  manualView=false;
+  activePart=-1;
+  pop.hidden=true;
+  pins.forEach(pin=>pin.setAttribute('aria-expanded',false));
+  model.classList.add('auto');
+  drawAssembly(progress=destination=1);
+  return;
+ }
+ const clearance=rect.top-header.offsetHeight;
+ // On a phone the model follows the headline. Wait until it is in view.
+ const end=-rect.height*.095;
+ const start=Math.min(rect.top+scrollY-header.offsetHeight,rect.height*.57);
+ destination=clamp01((start-clearance)/Math.max(1,start-end));
+ if(!animation && progress!==destination){
+  previousTime=performance.now();
+  animation=requestAnimationFrame(advanceAssembly);
+ }
+}
+function stopAssembly(){
+ cancelAnimationFrame(animation);animation=0;
+}
+function enableAssembly(){
+ stopAssembly();
+ model.classList.toggle('auto',!reduce.matches);
+ if(reduce.matches){setView('layers');return}
+ followScroll();
+ stopAssembly();
+ drawAssembly(progress=destination);
+}
+views.forEach(button=>button.onclick=()=>{
+ stopAssembly();
+ manualView=true;
+ model.classList.remove('auto');
+ showPart(-1);
+ setView(button.dataset.mode);
+});
+reduce.addEventListener('change',()=>{if(!manualView)enableAssembly()});
+addEventListener('scroll',followScroll,{passive:true});
+addEventListener('resize',followScroll);
+enableAssembly();
+
+// Blueprint is temporary. Never replace the saved light/dark preference.
+const exitDraft=$('#exitDraft');
+function draft(on){
+ document.documentElement.classList.toggle('blueprint',on);
+ const restoreFocus=document.activeElement===exitDraft;
+ exitDraft.hidden=!on;
+ if(!on && restoreFocus)$('header .brand').focus({preventScroll:true});
+}
+let taps=[],sequence='',lastKey=0;
+$$('.brand').forEach(brand=>brand.addEventListener('click',event=>{
+ if(event.ctrlKey||event.metaKey||event.altKey||event.shiftKey)return;
+ const now=performance.now();
+ taps=taps.filter(at=>now-at<1200);
+ taps.push(now);
+ if(taps.length===3){
+  taps=[];
+  draft(exitDraft.hidden);
+ }
+}));
+exitDraft.onclick=()=>draft(false);
+document.addEventListener('keydown',event=>{
+ if(event.repeat||event.ctrlKey||event.altKey||event.metaKey||modal.open||
+    event.target.closest('input,textarea,select,[contenteditable]'))return;
+ if(event.key==='Escape'){draft(false);return}
+ const now=performance.now();
+ if(now-lastKey>1400)sequence='';
+ lastKey=now;
+ sequence=(sequence+event.code.replace(/^Key/,'')).slice(-6);
+ if(sequence==='COREXY'){sequence='';draft(exitDraft.hidden)}
 });
 function theme(){
  document.documentElement.classList.toggle('dark',dark);
@@ -36,6 +147,7 @@ function translate(){
  document.documentElement.lang=lang;
  document.title=t('Георгий Васильев — проектировщик систем автоматизации','Georgy Vasiliev — Automation systems designer');
  $$('[data-en]').forEach(el=>el.textContent=el.dataset[lang]);
+ exitDraft.title=t('Выйти из чертежа','Exit blueprint');
  $('#lang').textContent=t('EN','RU');$('#lang').setAttribute('aria-label',t('Switch to English','Переключить на русский'));
  $('#hamburger').setAttribute('aria-label',t('Меню','Menu'));
  $$('.resume').forEach(a=>a.href='Georgy-CV-'+lang.toUpperCase()+'.pdf');
@@ -54,7 +166,7 @@ function menu(open){
 $('#hamburger').onclick=()=>menu(!$('#navigation').classList.contains('open'));
 document.addEventListener('click',e=>{
  if(!e.target.closest('#hamburger'))menu(false);
- if(!e.target.closest('.pin,#part'))showPart(-1)
+ if(!e.target.closest('.pin,#part') && activePart!==-1)showPart(-1)
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){menu(false);showPart(-1)}});
 function updateNav(){
