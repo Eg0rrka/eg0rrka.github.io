@@ -1,7 +1,7 @@
 // Interactive cutaway, with local controls independent of the site theme.
 (()=>{
 'use strict';
-const room=document.createElement('div');
+const room=document.createElement('section');
 room.className='apartment';
 room.id='apartment';
 const group=(x,y,content)=>'<g transform="translate('+x+' '+y+')">'+content+'</g>';
@@ -120,16 +120,18 @@ room.innerHTML=`
 <div class="scenes">${repeat(3,()=>'<button type="button"></button>')}</div>
 <div class="devices">${['M9 18H15M10 21H14M9 15C9 13 5 12 5 8A7 7 0 0 1 19 8C19 12 15 13 15 15Z','M2 3H22M4 3V21H9L7 14Q10 10 10 3M20 3V21H15L17 14Q14 10 14 3','M2 4H22V18H2ZM7 21H17M12 18V21'].map(d=>'<button type="button">'+icon(d)+'<span></span><small></small><i></i></button>').join('')}</div>
 <p aria-live="polite"></p></div>`;
-$$('.experience').at(-1).after(room);
+room.setAttribute('aria-labelledby','hi-tech-house-name apartment-title');
+room.querySelector('h3').id='apartment-title';
 const shortcut=document.createElement('a');
 shortcut.href='#apartment';shortcut.className='tryHome';
-$('.experience').lastElementChild.append(shortcut);
+$('#hi-tech-house').lastElementChild.append(shortcut);
+$('#hi-tech-house').append(room);
 const scenes=[...room.querySelectorAll('.scenes button')],devices=[...room.querySelectorAll('.devices button')];
 const profiles=[[0,0,0],[1,1,0],[0,1,1]];
 let state=profiles[1].slice();
 function scene(){
  const current=profiles.findIndex(p=>p.every((bit,i)=>bit===state[i]));
- room.querySelector('.roomTag').textContent=t('Интерактивная модель','Interactive model');
+ room.querySelector('.roomTag').textContent=t('Hi-Tech House · Демонстрация','Hi-Tech House · Demo');
  room.querySelector('h3').textContent=t('Умный дом','Smart home');
  shortcut.textContent=t('Попробовать сценарии ↓','Try the scenes ↓');
  const names=t(['Утро','Вечер','Кино'],['Morning','Evening','Cinema']);
@@ -354,4 +356,156 @@ function loop(now){
  step(last?Math.min(.045,(now-last)/1000):0);last=now;
  draw();if(mode==='play')frame=requestAnimationFrame(loop);
 }
+})();
+
+// Illustrative interconnect. The overlays highlight signal paths, not a wiring specification.
+(()=>{
+'use strict';
+const job=$('#irz');
+const demo=document.createElement('section');
+demo.id='circuit-demo';
+demo.className='apartment bench';
+demo.setAttribute('aria-labelledby','irz-name bench-title');
+const sign=document.createElement('a');
+sign.href='#circuit-demo';sign.className='tryHome';
+job.lastElementChild.append(sign);
+const mini=document.createElement('button');
+mini.className='demoArt homeSwitch boardSwitch';
+mini.innerHTML=`<svg class="machine" viewBox="0 0 160 112" aria-hidden="true">
+<path fill="#465675" d="M37 33H151V96L145 103H37Z"/>
+<rect x="34" y="12" width="117" height="84" rx="8" fill="#317679"/>
+<rect x="40" y="18" width="105" height="72" rx="6" fill="#195457"/>
+<path stroke="#79cfc4" d="M56 60H85L106 81H127M54 46H70L93 23H125M57 53H99"/>
+<path stroke="#172138" stroke-width="11" d="M0 53H41"/>
+<rect x="19" y="35" width="27" height="37" rx="4" fill="#e1e9fa"/>
+<rect x="38" y="31" width="17" height="45" fill="#7284ae"/>
+<path stroke="#e9b46b" stroke-dasharray="4 3" stroke-width="8" d="M28 42V67M79 33H114M79 74H114"/>
+<rect x="76" y="35" width="41" height="37" rx="4" fill="#152440"/>
+<path stroke="#42628e" d="M82 42H111V66H82Z"/>
+<path stroke="#fff" stroke-width="3" d="M92 49H105M89 54H102M87 59H100"/>
+<g fill="#78ffd2"><circle cx="132" cy="36" r="5"/><circle cx="132" cy="53" r="5"/><circle cx="132" cy="70" r="5"/></g>
+</svg><span class="switchLight"></span>`;
+job.firstElementChild.classList.add('currentJob','boardJob');
+job.firstElementChild.prepend(mini);
+const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+const screw=(x,y)=>`<g transform="translate(${x} ${y})"><circle r="12" fill="#061827"/><circle r="9" fill="url(#chromeRim)"/><path d="M-5 -3H5M0 -8V2" transform="translate(0 3) rotate(32)" stroke="#22344c" stroke-width="3"/></g>`;
+const corners=[[165,79],[535,79],[535,365],[165,365]].map(p=>screw(...p)).join('');
+const leads=['#76f1c7','#ffbd6d','#81b6ff'];
+const routes=['M203 202H246L301 147H459','M203 222H459','M203 242H246L301 297H459'];
+const channels=repeat(3,i=>{
+ const y=147+i*75;
+ return `<g class="net" data-channel="${i}" color="${leads[i]}">
+  <path d="${routes[i]}" stroke="#042c37" stroke-width="15"/>
+  <path d="${routes[i]}" class="trackLine" stroke-width="7"/>
+  <path d="${routes[i]}" class="movingSignal" pathLength="100" stroke="#fff" stroke-width="4" stroke-dasharray="5 95"/>
+  <g transform="translate(355 ${y})">
+   <rect x="-28" y="-13" width="56" height="26" rx="4" fill="url(#chromeRim)"/>
+   <rect x="-17" y="-14" width="34" height="28" rx="2" fill="#142035"/>
+   <path d="M-8 -7H8M-8 0H8M-8 7H8" stroke="#64748c" stroke-width="2"/>
+   <text x="0" y="-23" fill="#b9dbdf">R${i+1}</text></g>
+  <g transform="translate(459 ${y})">
+   <circle r="23" fill="#071f2d" stroke="#81b7b9" stroke-width="2"/>
+   <circle r="15" class="led"/>
+   <circle r="39" class="halo" fill="url(#signalBloom)"/>
+   <circle cx="-4" cy="-5" r="5" fill="#fff" opacity=".38"/>
+   <text x="38" y="-11" fill="currentColor">${i+1}</text>
+  </g></g>`;
+});
+const wires=repeat(3,i=>{
+ const dy=i-1;
+ return `<path class="wire" stroke="${leads[i]}" d="M-70 ${222+dy*81}H28Q62 ${222+dy*81} 80 ${222+dy*44}T130 ${222+dy*20}"/>`;
+});
+demo.innerHTML=`<div class="living">
+<svg class="assemblyView" viewBox="0 0 600 444" aria-hidden="true">
+<defs>
+ <linearGradient id="chromeRim" x1="0" y1="0" x2=".28" y2="1"><stop stop-color="#f8fcff"/><stop offset=".45" stop-color="#9bb3ca"/><stop offset="1" stop-color="#466078"/></linearGradient>
+ <linearGradient id="pcbMask" x1="0" x2=".65" y1="0" y2="1"><stop stop-color="#126463"/><stop offset="1" stop-color="#07414c"/></linearGradient>
+ <linearGradient id="coverShade" x2=".2" y2="1"><stop stop-color="#556880"/><stop offset="1" stop-color="#20364d"/></linearGradient>
+ <radialGradient id="signalBloom"><stop stop-color="#fff" stop-opacity=".85"/><stop offset=".35" stop-color="#aaffea" stop-opacity=".28"/><stop offset="1" stop-color="#aaffea" stop-opacity="0"/></radialGradient>
+</defs>
+<rect x="129" y="46" width="443" height="369" rx="29" fill="#071728"/>
+<rect x="129" y="40" width="443" height="365" rx="29" fill="url(#chromeRim)"/>
+<rect x="140" y="52" width="420" height="341" rx="19" fill="#102234"/>
+<rect x="147" y="60" width="406" height="324" rx="16" fill="url(#pcbMask)" stroke="#4a9083" stroke-width="2"/>
+<g stroke="#409187" stroke-width="3" opacity=".76">
+ ${repeat(5,i=>`<path d="M${187+i*14} 70V${117-i*6}L${212+i*14} ${142-i*6}H${239+i*5}M${187+i*14} 374V${327+i*6}L${212+i*14} ${302+i*6}H${239+i*5}"/>`)}
+ <path d="M180 153H215L260 198H388L404 182H496L515 163V118M180 292H216L266 243H392L411 262H509V334H440M483 90H314L296 108H256M493 353H315L297 335H256"/>
+</g>
+${repeat(2,j=>`<g transform="translate(0 ${j?349:95})">
+ ${repeat(6,i=>`<rect x="${302+i*21}" y="-14" width="12" height="28" rx="2" fill="url(#chromeRim)"/><rect x="${302+i*21}" y="-8" width="12" height="16" fill="#c09763"/>`)}
+ ${repeat(5,i=>`<circle cx="${450+i*15}" r="4" fill="#132f3d" stroke="#ceb378" stroke-width="2"/>`)}
+</g>`)}
+${corners}
+<path d="M459 147H520V297H459M459 222H520M520 296V322M506 322H534M510 328H530M515 334H525" stroke="#71a7a5" stroke-width="4"/>
+${channels}
+<rect x="122" y="174" width="91" height="96" rx="5" fill="#101d32" stroke="#91b4ca" stroke-width="3"/>
+<rect x="131" y="182" width="49" height="80" fill="#334963"/>
+<text x="179" y="163" fill="#c8e3dd">X1</text>
+${repeat(3,i=>`<path stroke="#f6c571" stroke-width="7" d="M119 ${202+i*20}H195"/><circle cx="202" cy="${202+i*20}" r="5" fill="#efcf83"/>`)}
+<g class="plug">
+ <g stroke-width="12">${wires}</g>
+ <rect x="94" y="188" width="46" height="68" rx="8" fill="#19273d"/>
+ <rect x="111" y="182" width="61" height="80" rx="7" fill="url(#chromeRim)"/>
+ ${repeat(4,i=>`<path stroke="#344562" stroke-width="5" d="M${120+i*10} 196v52"/>`)}
+ <path d="M157 191H182V253H157Z" fill="#ccd6e2"/>
+</g>
+<g class="lid">
+ <rect x="128" y="38" width="445" height="366" rx="28" fill="url(#coverShade)" stroke="#a2b8ca" stroke-width="4"/>
+ <rect x="153" y="68" width="394" height="306" rx="15" stroke="#182d42" stroke-width="3"/>
+ ${corners}
+ ${repeat(2,j=>repeat(9,i=>`<rect x="${211+i*32}" y="${j?304:105}" width="16" height="39" rx="7" fill="#0c1d32"/>`))}
+ <path fill="#c0d8ec" transform="translate(316 190) scale(1.7)" d="M10 4h31l-5 8H5zm-6 13h29l-5 8H0zm0 13h31l-5 8H0z"/>
+ <rect x="128" y="180" width="13" height="84" fill="#18283e"/>
+ ${repeat(3,i=>`<circle cx="488" cy="${188+i*34}" r="9" class="portLamp" color="${leads[i]}"/>`)}
+</g>
+</svg></div>
+<div class="remote">
+ <div class="roomTag"></div><h3 id="bench-title"></h3>
+ <div class="scenes">${repeat(3,()=>'<button type="button"></button>')}</div>
+ <div class="devices">
+ ${['M2 7L12 2 22 7 12 12ZM2 12L12 17 22 12M2 17L12 22 22 17','M9 2V7M15 2V7M6 7H18V11A6 6 0 0 1 6 11ZM12 17V22'].map(d=>'<button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg><span></span><small></small><i></i></button>').join('')}
+ </div><p role="status"></p></div>`;
+job.append(demo);
+const nets=demo.querySelectorAll('.net'),lights=demo.querySelectorAll('.portLamp');
+const pins=demo.querySelectorAll('.scenes button'),controls=demo.querySelectorAll('.devices button');
+let selected=0,connected=true,covered=false,pulse;
+function render(animate=false){
+ demo.classList.toggle('unplugged',!connected);
+ demo.classList.toggle('covered',covered);
+ demo.querySelector('.roomTag').textContent=t('ИРЗ · Условный пример','IRZ · Illustrative example');
+ demo.querySelector('h3').textContent=t('Путь сигнала','Signal path');
+ sign.textContent=t('Проверить цепь ↓','Test the circuit ↓');
+ mini.title=mini.lastElementChild.textContent=t('Сменить канал','Next channel');
+ pulse?.cancel();
+ pins.forEach((b,i)=>{
+  b.textContent=t('Канал ','Channel ')+(i+1);
+  b.setAttribute('aria-pressed',i===selected);
+  nets[i].classList.toggle('live',connected&&i===selected);
+  lights[i].classList.toggle('live',connected&&i===selected);
+ });
+ if(animate&&connected&&!covered&&!reduce.matches){
+  pulse=nets[selected].querySelector('.movingSignal').animate(
+   [{strokeDashoffset:5,opacity:0},{opacity:1,offset:.12},{opacity:1,offset:.9},{strokeDashoffset:-100,opacity:0}],
+   {duration:1050,delay:260,easing:'ease-in-out'});
+ }
+ controls.forEach((button,i)=>{
+  button.setAttribute('aria-pressed',i?connected:covered);
+  button.querySelector('span').textContent=i?t('Кабель','Cable'):t('Крышка','Cover');
+  button.querySelector('small').textContent=i?(connected?t('Подключён','Connected'):t('Отключён','Unplugged')):(covered?t('На месте','On'):t('Снята','Off'));
+ });
+ const n=selected+1;
+ demo.querySelector('p').textContent=!connected?
+ t('Разъём X1 отключён. Цепь разомкнута, индикатор погас. Подключи кабель, чтобы восстановить сигнал.','X1 is unplugged. The circuit is open and the indicator is off. Reconnect the cable to restore the signal.'):
+ covered?t('Горит индикатор '+n+'. Сними крышку, чтобы увидеть дорожку на плате.','Indicator '+n+' is on. Remove the cover to see the PCB trace.'):
+ t('От контакта '+n+' разъёма X1 дорожка идёт через резистор R'+n+' к светодиоду '+n+'. Отключи кабель и посмотри, что изменится.','From pin '+n+' on X1, the trace runs through resistor R'+n+' to LED '+n+'. Unplug the cable to see what changes.');
+}
+pins.forEach((b,i)=>b.onclick=()=>{selected=i;render(true)});
+controls[0].onclick=()=>{covered=!covered;render(true)};
+controls[1].onclick=()=>{connected=!connected;render(true)};
+mini.onclick=()=>{selected=(selected+1)%3;connected=true;render(true);sign.click()};
+nets.forEach((g,i)=>g.onclick=()=>pins[i].click());
+demo.querySelector('.plug').onclick=()=>controls[1].click();
+demo.querySelector('.lid').onclick=()=>controls[0].click();
+$('#lang').addEventListener('click',()=>render());
+render();
 })();
