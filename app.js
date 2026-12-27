@@ -127,7 +127,7 @@ $$('.brand').forEach(brand=>brand.addEventListener('click',event=>{
 }));
 exitDraft.onclick=()=>draft(false);
 document.addEventListener('keydown',event=>{
- if(event.repeat||event.ctrlKey||event.altKey||event.metaKey||modal.open||
+ if(event.repeat||event.ctrlKey||event.altKey||event.metaKey||document.querySelector("dialog[open]")||
     event.target.closest('input,textarea,select,[contenteditable]'))return;
  if(event.key==='Escape'){draft(false);return}
  const now=performance.now();

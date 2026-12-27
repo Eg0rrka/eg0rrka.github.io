@@ -1,0 +1,357 @@
+// Interactive cutaway, with local controls independent of the site theme.
+(()=>{
+'use strict';
+const room=document.createElement('div');
+room.className='apartment';
+room.id='apartment';
+const group=(x,y,content)=>'<g transform="translate('+x+' '+y+')">'+content+'</g>';
+const repeat=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+function block(x,y,w,d,h,top,front,side){
+ const a=w*.445,b=d*.445;
+ return group(x,y,`<path fill="${side}" d="M0 0l-${d} -${b}v-${h}l${d} ${b}Z"/>
+ <path fill="${front}" d="M0 0l${w} -${a}v-${h}l-${w} ${a}Z"/>
+ <path fill="${top}" d="M0 -${h}l${w} -${a} -${d} -${b} -${w} ${a}Z"/>`);
+}
+const furniture=block(272,387,130,80,6,'#323661','#161530','#14122c')
+ +block(272,379,130,80,18,'#607aff','#2042cc','#142882')
+ +block(209,351,130,17,62,'#729fff','#3654db','#1f36a1')
+ +repeat(2,i=>block(286+i*51,355-i*22.7,50,63,12,'#617eff','#3958e8','#2236a3'))
+
+ +block(388,312,14,80,28,'#849eff','#334ed1','#2537ae')
+ +block(237,320,50,15,34,'#749bff','#4161e9','#2c42b7')
+ +block(288,297,50,15,34,'#749bff','#4161e9','#2c42b7')
+ +block(272,364,14,80,28,'#849eff','#334ed1','#2537ae');
+const cinema=block(440,318,40,130,30,'#ecc099','#925651','#583440')
+ +block(438,304,42,130,5,'#ffdbb0','#bd8167','#734c4d')
+ +block(409,283,8,66,6,'#45517b','#182038','#10152e')
+ +[0,1].map(i=>group(298+i*177,238+i*79,
+ block(0,0,21,21,88,'#54587e','#191932','#343554')
+ +'<g transform="matrix(1 .445 0 1 -21 -97)">'+[16,41,70].map(y=>`<circle cx="10.5" cy="${y}" r="8" fill="#060d20" stroke="#525471" stroke-width="2"/><circle cx="10.5" cy="${y}" r="3" fill="#947776"/>`).join('')+'</g>')).join('');
+const curtain=repeat(8,i=>`<rect x="${i*12}" width="13" height="149" fill="url(#folds)"/>`);
+const skyline=repeat(14,i=>{
+ const y=[49,64,76,58,77,91,92,76,66,83,56,70,44,55][i];
+ return group(i*14,y,'<rect width="15" height="80" fill="'+(i%2?'#344072':'#4c517c')+'"/>'+repeat(5,j=>`<path d="M3 ${6+j*8}h3m3 0h3" stroke="${(j+i)%3?'#798bb2':'#ffce94'}" stroke-width="3"/>`));
+});
+const icon=(d)=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>';
+room.innerHTML=`
+<div class="living">
+<svg class="cutaway" viewBox="0 0 600 472" aria-hidden="true">
+<defs>
+ <linearGradient id="oak" x2="0" y2="1"><stop stop-color="#f8c898"/><stop offset="1" stop-color="#ae7366"/></linearGradient>
+ <linearGradient id="folds"><stop stop-color="#263367"/><stop offset=".35" stop-color="#5166ac"/><stop offset="1" stop-color="#182450"/></linearGradient>
+ <linearGradient id="horizon" x2="0" y2="1"><stop stop-color="#3778e7"/><stop offset=".65" stop-color="#ffc995"/><stop offset="1" stop-color="#ff847e"/></linearGradient>
+ <linearGradient id="film" x2=".25" y2="1"><stop stop-color="#1b1262"/><stop offset=".55" stop-color="#ba55f0"/><stop offset="1" stop-color="#ff6d99"/></linearGradient>
+ <radialGradient id="amber"><stop stop-color="#fff3ac" stop-opacity=".94"/><stop offset="1" stop-color="#ffb053" stop-opacity="0"/></radialGradient>
+ <radialGradient id="screenLight"><stop stop-color="#709bff"/><stop offset="1" stop-color="#4253ff" stop-opacity="0"/></radialGradient>
+ <clipPath id="windowView"><rect width="190" height="123"/></clipPath>
+ <clipPath id="movieFrame"><rect width="176" height="95" rx="2"/></clipPath>
+</defs>
+<path d="M37 326L300 208 563 326V347L300 464 37 347Z" fill="#1e3065"/>
+<path d="M37 326L300 443V464L37 347Z" fill="#344c8d"/>
+<g class="walls">
+ <path d="M38 135L300 18 562 135V326L300 210 38 326Z" fill="#7787b5"/>
+ <path d="M38 135L300 18V210L38 326Z" fill="#afbce4"/>
+ <path d="M38 135L300 18 562 135" stroke="#d8e3ff" stroke-width="9"/>
+ <path d="M38 135V326M562 135V326" stroke="#8ba1df" stroke-width="9"/>
+ <path fill="url(#oak)" d="M38 326L300 209 562 326 300 443Z"/>
+ ${repeat(15,i=>`<path d="M${38+i*17.46} ${326-i*7.8}l262 117" stroke="#79474f" stroke-opacity=".3"/>`)}
+</g>
+<g transform="matrix(1 -.445 0 1 38 135)" data-device="1">
+ <g transform="translate(36 29)">
+ <rect x="-6" y="-6" width="202" height="135" fill="#1a2450"/>
+ <g clip-path="url(#windowView)">
+ <rect width="190" height="123" fill="url(#horizon)"/>
+ <circle cx="119" cy="49" r="20" fill="#ffefbb"/>
+ ${skyline}
+ <path d="M62 0V123M128 0V123M0 29H190" stroke="#172448" stroke-width="5"/>
+ </g></g>
+ <path d="M24 18H239" stroke="#182343" stroke-width="6"/>
+ <g transform="translate(32 21)"><g class="drape">${curtain}</g></g>
+ <g transform="translate(230 21) scale(-1 1)"><g class="drape">${curtain}</g></g>
+</g>
+<g transform="matrix(1 .445 0 1 300 18)">
+ <ellipse class="tvGlow" cx="118" cy="90" rx="145" ry="113" fill="url(#screenLight)"/>
+ <g transform="translate(33 30)" data-device="2">
+ <rect x="-5" y="-5" width="186" height="105" rx="5" fill="#0b1021"/>
+ <rect width="176" height="95" fill="#141e36"/>
+ <path d="M8 0H120L70 95H0Z" fill="#c6d9ff" opacity=".05"/>
+ <circle cx="162" cy="97" r="1.6" fill="#ff8877"/>
+ <g clip-path="url(#movieFrame)" class="movie">
+  <rect width="176" height="95" fill="url(#film)"/>
+  <circle cx="115" cy="46" r="26" fill="#ffdb88"/>
+  <path d="M0 55L39 26 86 66 138 43 176 69V95H0Z" fill="#783ac5"/>
+  <path class="ridge" d="M-50 71L-18 50 31 64 54 46 107 75 157 55 215 26V99H-50Z" fill="#39209b"/>
+  <path d="M0 62L34 73 66 70 114 87 176 61V95H0Z" fill="#131854"/>
+  <path d="M0 4H176M0 91H176" stroke="#070921" stroke-width="8"/>
+ </g></g>
+</g>
+<g class="interior">
+ <path d="M132 317L310 239 468 309 291 389Z" fill="#233061" opacity=".35"/>
+ <path d="M135 311L310 233 468 303 293 381Z" fill="#e1cfbe"/>
+ <path d="M151 311L310 240 452 303 293 374Z" stroke="#b48f91" stroke-width="2"/>
+ ${cinema}
+ <g transform="translate(-41 -18)"><ellipse cx="306" cy="335" rx="123" ry="43" fill="#171833" opacity=".28"/>
+ ${furniture}</g>
+ <g transform="translate(-5 31)">
+ <ellipse cx="369" cy="309" rx="46" ry="20" fill="#202350" opacity=".3"/>
+ ${block(367,310,16,16,24,'#33324a','#303250','#212038')}
+ <ellipse cx="367" cy="281" rx="42" ry="18" fill="#825153"/>
+ <ellipse cx="367" cy="276" rx="42" ry="18" fill="#ffdcaa"/>
+ ${block(372,282,19,24,4,'#e14646','#ffffcc','#922946')}
+ <ellipse cx="387" cy="275" rx="7" ry="3" fill="#192245"/><path d="M381 275V264H393V275" fill="#313a5c"/>
+ </g><g transform="translate(105 330)">
+ <ellipse rx="32" ry="10" opacity=".2" fill="#111431"/>
+ <path d="M-23 -37H23L16 0Q0 6 -16 0Z" fill="#ffe0bf"/>
+ <ellipse cy="-37" rx="23" ry="7" fill="#714c46"/>
+ ${repeat(7,i=>`<path transform="translate(0 -38) rotate(${(i-3)*22})" d="M0 4Q-23 -25 0 -${i%2?70:52}Q19 -18 0 4" fill="${['#236366','#52aba0','#2f8786'][i%3]}"/>`)}
+ </g>
+</g>
+<ellipse cx="338" cy="292" rx="145" ry="60" class="tvGlow" fill="url(#screenLight)" opacity=".55"/>
+<g data-device="0">
+ <path d="M173 82V147" stroke="#111731" stroke-width="4"/>
+ <g class="lightBeam"><ellipse cx="173" cy="166" rx="94" ry="98" fill="url(#amber)"/>
+ <path d="M146 164H200L261 302Q180 340 85 302Z" fill="#ffcb64" opacity=".18"/>
+ <ellipse cx="174" cy="300" rx="99" ry="42" fill="url(#amber)" opacity=".46"/></g>
+ <path d="M143 165Q147 135 173 135Q199 135 203 165Z" fill="#20315d"/>
+ <ellipse cx="173" cy="165" rx="30" ry="6" fill="#536088"/>
+ <ellipse class="lightBeam" cx="173" cy="165" rx="29" ry="6" fill="#fff3bf"/>
+</g></svg></div>
+<div class="remote"><div class="roomTag"></div><h3></h3>
+<div class="scenes">${repeat(3,()=>'<button type="button"></button>')}</div>
+<div class="devices">${['M9 18H15M10 21H14M9 15C9 13 5 12 5 8A7 7 0 0 1 19 8C19 12 15 13 15 15Z','M2 3H22M4 3V21H9L7 14Q10 10 10 3M20 3V21H15L17 14Q14 10 14 3','M2 4H22V18H2ZM7 21H17M12 18V21'].map(d=>'<button type="button">'+icon(d)+'<span></span><small></small><i></i></button>').join('')}</div>
+<p aria-live="polite"></p></div>`;
+$$('.experience').at(-1).after(room);
+const shortcut=document.createElement('a');
+shortcut.href='#apartment';shortcut.className='tryHome';
+$('.experience').lastElementChild.append(shortcut);
+const scenes=[...room.querySelectorAll('.scenes button')],devices=[...room.querySelectorAll('.devices button')];
+const profiles=[[0,0,0],[1,1,0],[0,1,1]];
+let state=profiles[1].slice();
+function scene(){
+ const current=profiles.findIndex(p=>p.every((bit,i)=>bit===state[i]));
+ room.querySelector('.roomTag').textContent=t('Интерактивная модель','Interactive model');
+ room.querySelector('h3').textContent=t('Умный дом','Smart home');
+ shortcut.textContent=t('Попробовать сценарии ↓','Try the scenes ↓');
+ const names=t(['Утро','Вечер','Кино'],['Morning','Evening','Cinema']);
+ const actions=t(['Освещение','Шторы','Телевизор'],['Lighting','Curtains','TV']);
+ const status=t(['Выкл.','Вкл.','Открыты','Закрыты'],['Off','On','Open','Closed']);
+ const notes=t(['Открываю шторы и выключаю свет и телевизор.','Закрываю шторы, включаю тёплый свет и выключаю телевизор.','Закрываю шторы, плавно гашу свет и включаю телевизор.','Ручное управление. Выбери сценарий, чтобы вернуться к автоматике.'],
+ ['Curtains open. Lights and TV off.','Curtains closed, warm light on and TV off.','Curtains closed, lights fade out and TV turns on.','Manual control. Choose a scene to return to automation.']);
+ room.querySelector('p').textContent=notes[current<0?3:current];
+ scenes.forEach((b,i)=>{
+  b.textContent=names[i];b.setAttribute('aria-pressed',i===current);
+  const control=devices[i];
+  control.querySelector('span').textContent=actions[i];
+  control.querySelector('small').textContent=status[(i===1?2:0)+state[i]];
+  control.setAttribute('aria-pressed',!!state[i]);
+  room.classList.toggle(['lampOn','shut','tvOn'][i],!!state[i]);
+ });
+}
+scenes.forEach((b,i)=>b.onclick=()=>{state=profiles[i].slice();scene()});
+devices.forEach((b,i)=>b.onclick=()=>{state[i]^=1;scene()});
+room.querySelectorAll('[data-device]').forEach(part=>part.onclick=()=>devices[+part.dataset.device].click());
+$('#lang').addEventListener('click',scene);
+scene();
+})();
+
+// The blueprint mascot drives a magnetic carriage in the bonus workshop.
+(()=>{
+'use strict';
+const bot=document.createElement('button');
+bot.className='helperBot';bot.hidden=true;
+bot.innerHTML='<img width="66" height="66" src="bot.svg" alt=""><span>PLAY</span>';
+const arcade=document.createElement('dialog');
+arcade.className='arcade';arcade.setAttribute('aria-labelledby','gameTitle');
+arcade.innerHTML=`<div class="cabinet">
+ <div class="gameTop"><div><small>GV / ARCADE &nbsp; 01</small><h2 id="gameTitle"></h2></div>
+ <button class="leaveGame" type="button">×</button></div>
+ <div class="scoreRow"><span></span><b></b><span></span></div>
+ <div class="playfield"><canvas width="320" height="176"></canvas><div class="gamePrompt" role="status"></div></div>
+ <div class="pad"><button>◀</button><button></button><button>▶</button></div>
+ <p></p></div>`;
+document.body.append(bot,arcade);
+const find=q=>arcade.querySelector(q);
+const sprite=bot.querySelector('img'),screen=find('canvas'),ctx=screen.getContext('2d');
+const [left,action,right]=arcade.querySelectorAll('.pad button');
+const [scoreLabel,hearts,recordLabel]=arcade.querySelector('.scoreRow').children;
+const prompt=find('.gamePrompt');
+ctx.imageSmoothingEnabled=false;
+const range=x=>Math.min(301,Math.max(19,x));
+
+let frame=0,last=0,mode='intro',points,lives,x,aim,direction,phase,time,hook,cargo,items,streak,particles,flash,serial,paused;
+let best=Number(get('magnetBest'))||0;
+function text(){
+ bot.title=t('Сыграть с роботом','Play with the robot');
+ bot.setAttribute('aria-label',bot.title);
+ bot.querySelector('span').textContent=t('ИГРАТЬ','PLAY');
+ find('.leaveGame').setAttribute('aria-label',t('Закрыть','Close'));
+ find('h2').textContent=t('Магнитный захват','Magnetic grab');
+ left.setAttribute('aria-label',t('Влево','Left'));right.setAttribute('aria-label',t('Вправо','Right'));
+ find('p').textContent=t('Лови голубые чипы, избегай красных шипов. Промах стоит жизни. Нажми над лентой или используй ← → и пробел.','Catch cyan chips and avoid red spikes. A miss costs a life. Tap above the belt or use ← → and Space.');
+}
+text();$('#lang').addEventListener('click',text);
+document.addEventListener('super-mode',e=>{
+ bot.hidden=!e.detail;
+ if(!e.detail&&arcade.open)arcade.close();
+});
+// Follow distant pointer motion only. Keep the target still within reach.
+document.addEventListener('pointermove',e=>{
+ if(bot.hidden||arcade.open||e.pointerType!=='mouse'||reduce.matches||innerWidth<760)return;
+ if(e.clientY>innerHeight-180)return;
+ const distance=(1-e.clientX/innerWidth)*Math.min(220,innerWidth*.22);
+ bot.style.transform='translateX(-'+Math.round(distance)+'px)';
+},{passive:true});
+function update(){
+ scoreLabel.textContent=t('Счёт ','Score ')+points;
+ recordLabel.textContent=t('Рекорд ','Best ')+best;
+ hearts.textContent='♥'.repeat(lives)+'♡'.repeat(3-lives);
+ hearts.setAttribute('aria-label',t('Жизни ','Lives ')+lives);
+ prompt.hidden=mode==='play'&&!paused;
+ prompt.textContent=paused?t('Пауза','Paused'):mode==='end'?t('Смена окончена · ','Shift over · ')+points:t('Чипы на ленте!','Chips incoming!');
+ action.textContent=paused?t('Продолжить','Resume'):mode==='intro'?t('Начать','Start'):mode==='end'?t('Ещё раз','Play again'):t('Захват','Grab');
+ left.disabled=right.disabled=mode!=='play'||paused;
+}
+function item(pos){
+ const n=serial++;
+ return {x:pos,bad:n%4===1||n%7===5};
+}
+function reset(next){
+ mode=next;paused=false;points=streak=time=flash=direction=serial=0;lives=3;
+ x=160;hook=58;phase='idle';aim=cargo=null;particles=[];
+ items=[18,78,138,198,258,318].map(item);
+ last=0;update();draw();
+}
+function launch(){
+ if(paused){paused=false;last=0;update();frame=requestAnimationFrame(loop);return}
+ if(mode!=='play'){reset('play');frame=requestAnimationFrame(loop);return}
+ if(phase==='idle'){direction=0;phase='down'}
+}
+function release(){direction=0}
+function steer(dir){
+ if(phase!=='idle'||mode!=='play'||paused)return;
+ direction=dir;aim=null;x=range(x+dir*6);
+}
+[left,right].forEach((b,i)=>{
+ b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);steer(i?1:-1)};
+ b.onlostpointercapture=release;
+ b.onclick=e=>{if(e.detail===0&&phase==='idle')x=range(x+(i?20:-20))};
+});
+action.onclick=launch;
+screen.onpointerdown=e=>{
+ if(mode!=='play'||paused){launch();return}
+ if(phase!=='idle')return;
+ const box=screen.getBoundingClientRect();
+ aim=range((e.clientX-box.left)*320/box.width);
+ direction=0;phase='seek';
+};
+arcade.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){e.stopPropagation();return}
+ if(!['ArrowLeft','ArrowRight','Space'].includes(e.code))return;
+ e.preventDefault();e.stopPropagation();
+ if(e.repeat)return;
+ if(e.code==='Space')launch();else steer(e.code==='ArrowRight'?1:-1);
+});
+arcade.addEventListener('keyup',e=>{if(e.code.startsWith('Arrow'))release()});
+function pause(){
+ release();
+ if(!arcade.open||mode!=='play')return;
+ paused=true;cancelAnimationFrame(frame);update();
+}
+window.addEventListener('blur',pause);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+bot.onclick=()=>{
+ arcade.showModal();reset('intro');action.focus({preventScroll:true});
+};
+find('.leaveGame').onclick=()=>arcade.close();
+arcade.onclick=e=>{if(e.target===arcade)arcade.close()};
+arcade.addEventListener('close',()=>{cancelAnimationFrame(frame);release()});
+function catchPart(){
+ const target=items.find(a=>Math.abs(a.x-x)<15);
+ if(target)items.splice(items.indexOf(target),1);
+ cargo=target;
+ const hit=target&&!target.bad;
+ if(hit){
+  streak++;points+=10*Math.min(4,streak);
+  if(points>best){best=points;save('magnetBest',String(best))}
+ }else{streak=0;lives--}
+ flash=.55;
+ if(!reduce.matches)for(let i=0;i<12;i++){
+  const angle=i*Math.PI/6;
+  particles.push({x,y:121,dx:Math.cos(angle)*62,dy:Math.sin(angle)*46-34});
+ }
+ update();
+}
+function step(dt){
+ const speed=34+Math.min(points/8,56);
+ time+=dt*speed;
+ flash=Math.max(0,flash-dt);
+ for(const a of items)a.x+=speed*dt;
+ items=items.filter(a=>a.x<340);
+ if(!items.length||items[0].x>=40)items.unshift(item(-20));
+ for(const a of particles){a.x+=a.dx*dt;a.y+=a.dy*dt;a.dy+=135*dt}
+ if(!flash)particles=[];
+ if(phase==='idle')x=range(x+direction*164*dt);
+ if(phase==='seek'){
+  const dx=aim-x;
+  if(Math.abs(dx)<=dt*450){x=aim;phase='down'}
+  else x+=Math.sign(dx)*dt*450;
+ }else if(phase==='down'){
+  hook=Math.min(114,hook+dt*240);
+  if(hook===114){catchPart();phase='up'}
+ }else if(phase==='up'){
+  hook=Math.max(58,hook-dt*178);
+  if(hook===58){
+   phase='idle';cargo=null;
+   if(!lives){mode='end';update()}
+  }
+ }
+}
+const box=(x,y,w,h,color)=>{ctx.fillStyle=color;ctx.fillRect(Math.round(x),Math.round(y),w,h)};
+const cyan='#52f5fb',blue='#2664ff',red='#ff5a78',night='#061329';
+function part(cx,y,bad){
+ if(bad){
+  for(let i=0;i<4;i++){box(cx-10+i*5,y-3,4,10,red);box(cx-9+i*5,y-7,2,4,red)}
+  box(cx-11,y+2,22,6,'#a8265c');box(cx-9,y+3,18,2,red);
+ }else{
+  for(let i=-6;i<=6;i+=4){box(cx+i,y-9,2,18,'#c7fcff');box(cx-10,y+i,20,2,'#c7fcff')}
+  box(cx-8,y-7,16,15,blue);box(cx-7,y-7,14,13,cyan);
+  box(cx-5,y-5,10,9,'#1752a2');box(cx-3,y-3,6,5,'#c5fdff');
+ }
+}
+function draw(){
+ box(0,0,320,176,night);
+ for(let i=0;i<20;i++){
+  const h=12+i*37%55;
+  box(16*i,132-h,16,h,i%2?'#10295a':'#0e2247');
+  for(let j=0;j<h-9;j+=9)box(i*16+4,136-h+j,4,3,(j+i)%3?'#285291':'#356ab0');
+ }
+ for(let i=0;i<6;i++)box(9+i*60,13,5,121,'#091830');
+ for(let i=0;i<23;i++)box(i*67%320,21+i*37%47,2,2,'#4173b6');
+ box(0,9,320,7,'#2f528d');box(0,10,320,2,'#81a8dd');
+ box(0,135,320,19,'#193d79');box(0,135,320,3,'#77afff');
+ box(0,152,320,3,'#2064ec');
+ for(let i=-1;i<20;i++){
+  const xpos=18*i+time%18;
+  box(xpos,141,12,8,night);box(xpos+4,143,4,4,'#487acd');
+ }
+ for(let i=0;i<12;i++)box(i*30,161,19,3,'#173875');
+ for(const a of items)part(a.x,125,a.bad);
+ for(let i=hook+9;i<131;i+=6)box(x-1,i,2,3,'#5096b6');
+ box(x-1,33,3,hook-32,'#b4d7ff');
+ box(x-14,4,28,15,blue);box(x-11,6,22,4,'#629fff');
+ if(sprite.naturalWidth)ctx.drawImage(sprite,Math.floor(x)-16,13,32,32);
+ box(x-10,hook-5,20,7,'#80b2fa');box(x-8,hook-7,16,2,blue);
+ box(x-10,hook+2,20,3,phase==='up'?cyan:'#3165fe');
+ if(cargo)part(x,hook+13,cargo.bad);
+ for(const p of particles)box(p.x,p.y,3,3,streak?cyan:red);
+ if(flash>0){
+  ctx.fillStyle=streak?cyan:red;ctx.font='bold 12px monospace';ctx.textAlign='center';
+  ctx.fillText(streak?'+'+10*Math.min(4,streak):'−1',Math.max(21,Math.min(x,299)),92+flash*26);
+ }
+}
+function loop(now){
+ if(!arcade.open||paused)return;
+ step(last?Math.min(.045,(now-last)/1000):0);last=now;
+ draw();if(mode==='play')frame=requestAnimationFrame(loop);
+}
+})();

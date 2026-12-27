@@ -278,27 +278,34 @@ function circuit(svg){
  };
 }
 function printer(svg){
- // A stepped section with a broad foot, alternating passes, and a final Z lift.
- const levels=12,layer=3.45;
- const bounds=i=>[53,i<3?113:i<7?90-i*5:60];
- const start=i=>bounds(i)[i%2],end=i=>bounds(i)[1-i%2];
- const bed=94;
+ // Front view of a badge. The three coloured stripes share a clear backing.
+ const bed=94,scale=1.38;
+ const stripes=[[0,30,4,35],[0,28,4,33],[5,36,10,41]];
+ const linesData=stripes.flatMap(([l,r,t,u],k)=>Array.from({length:4},(_,j)=>{
+  const left=l+(t-l)*(j+.5)/4,right=r+(u-r)*(j+.5)/4;
+  return {x:51+scale*(j%2?right:left),to:51+scale*(j%2?left:right),
+   y:bed-scale*(13*k+2*j+1),travel:j?0.12:0.31};
+ }));
+ const levels=linesData.length;
  svg.innerHTML=rect(19,5,122,98,6,ink)+rect(28,13,104,81,2,paper,'none')
  +rect(16,97,128,9,3,ink)+path('M33 15V93M127 15V93','none','#8992a4',3)
  +rect(35,bed,90,4,1,'#728299')+dot(26,101,2.4,accent)
- +repeat(levels,i=>'<path class="filament" d="M'+start(i)+' '+(bed-(i+.5)*layer)+'H'+end(i)+'" pathLength="1" stroke-dasharray="1" stroke="'+(i%2?blue:'#315eff')+'" stroke-width="'+layer+'"/>')
+ +rect(45,42,70,51,4,'#c7e4ff66','#9bb9dc',1)
+ +repeat(levels,i=>{const {x,to,y}=linesData[i];return '<path class="filament" d="M'+x+' '+y+'H'+to+'" pathLength="1" stroke-dasharray="1" stroke="'+(i%2?blue:'#315eff')+'" stroke-width="'+(2*scale+.32)+'"/>'})
  +'<g class="zAxis">'+rect(23,-22,114,10,2,'#acb8ca')+path('M25 -18H135','none','#fff',1.5)
  +'<g class="tool">'+rect(-13,-31,26,23,3,blue)+dot(0,-19.5,8,ink)+dot(0,-19.5,4,'none','#a0baff')
  +rect(-5,-8,10,4,1,ink)+path('M-4 -4H4L1 0H-1Z','#ffc356',ink,1)+'</g></g>';
  const axis=svg.querySelector('.zAxis'),tool=svg.querySelector('.tool'),lines=svg.querySelectorAll('.filament');
  return p=>{
   const pos=clamp01(p/.86)*levels,i=Math.min(levels-1,Math.floor(pos)),u=pos-i;
-  const fraction=clamp01((u-.14)/.86);
-  const prev=i?end(i-1):start(i);
-  const x=prev+(start(i)-prev)*clamp01(u/.14)+(end(i)-start(i))*fraction;
-  const lift=easeBetween(p,.86,.92),park=easeBetween(p,.92,1);
-  move(axis,0,bed-(i+clamp01(u/.14))*layer-10*lift);
-  move(tool,x+park*(111-x),0);
+  const pass=linesData[i],prev=linesData[i-1];
+  const fraction=easeBetween(u,pass.travel,1);
+  const x0=prev?prev.to:41,y0=prev?prev.y:bed;
+  const travel=easeBetween(u,0,pass.travel);
+  const x=x0+(pass.x-x0)*travel+(pass.to-pass.x)*fraction;
+  const y=y0+(pass.y-y0)*travel;
+  move(axis,0,y-scale-7*easeBetween(p,.86,.92));
+  move(tool,x+easeBetween(p,.92,1)*(110-x),0);
   lines.forEach((line,j)=>attr(line,'stroke-dashoffset',j<i?0:j===i?1-fraction:1));
  };
 }
@@ -343,7 +350,7 @@ const demos=$$('.skill').map((row,i)=>{
  const btn=demoButton(drawing('')+playIcon);
  row.querySelector('svg').replaceWith(btn);
  const render=machines[i](btn.firstElementChild);
- const duration=[4100,2450,4450][i];
+ const duration=[4100,2450,5700][i];
  let frame=0,started=0,finished=0;
  function stop(){
   cancelAnimationFrame(frame);frame=0;
@@ -389,7 +396,7 @@ function labels(){
  homeSwitch.title=change+' · '+themeControl.getAttribute('aria-label');
  homeSwitch.setAttribute('aria-label',homeSwitch.title);
  demos.forEach(btn=>{
-  const label=t('Повторить анимацию','Replay animation')+' · '+btn.parentNode.querySelector('h3').textContent;
+  const label=btn===demos[2]?t('Напечатать логотип заново','Print the logo again'):t('Повторить анимацию','Replay animation')+' · '+btn.parentNode.querySelector('h3').textContent;
   btn.title=label;btn.setAttribute('aria-label',label);
  });
 }

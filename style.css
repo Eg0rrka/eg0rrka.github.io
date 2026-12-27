@@ -594,3 +594,91 @@ footer .bands{width:30px;height:30px}
 .blueprint .actions .btn{font-size:clamp(.75rem,1.18vw,1rem)}
 .unlock{position:fixed;z-index:32;bottom:6%;left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;text-align:center;padding:13px 18px;font:700 16px/1.5 Consolas,monospace;border:2px solid #78e8ff;box-shadow:5px 5px #031931;background:#082944;color:#efffff;pointer-events:none}
 @media(max-width:760px){.blueprint .actions .btn{font-size:.75rem;gap:5px}.blueprint .tools{gap:3px}.blueprint .bar .brand{font-size:.84rem}}
+
+/* Interactive cutaway */
+.tryHome{display:inline-block;font-weight:650;color:var(--blue);margin-top:10px}
+.tryHome:hover{text-decoration:underline}
+.apartment{display:grid;grid-template-columns:55% 45%;align-items:center;margin:3% 0 1%;padding:clamp(16px,2.4vw,36px);color:#f7f7ff;background:#0e1426;border-radius:20px;overflow:hidden;isolation:isolate;position:relative}
+.apartment:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 30% 50%,#28468c88,transparent 58%),linear-gradient(90deg,#819cff13 1px,transparent 1px),linear-gradient(#819cff13 1px,transparent 1px);background-size:auto,32px 32px,32px 32px;mask-image:linear-gradient(90deg,black 30%,transparent 73%);z-index:-1}
+.cutaway{width:100%;height:auto;display:block;stroke:none;fill:none;overflow:visible}
+.cutaway [data-device]{cursor:pointer}
+.cutaway .walls,.cutaway .interior{filter:brightness(.68) saturate(.95);transition:filter .95s}
+.cutaway :is(.movie,.lightBeam,.tvGlow){opacity:0;transition:opacity .8s ease-in-out}
+.tvOn :is(.movie,.tvGlow),.lampOn .lightBeam{opacity:1}
+.tvOn .tvGlow{opacity:.68}
+.lampOn .cutaway :is(.walls,.interior){filter:brightness(.94) sepia(.17)}
+.apartment:not(.shut) .cutaway :is(.walls,.interior){filter:brightness(1.13)}
+.cutaway .drape{transform:scaleX(.14);transition:transform 1.15s cubic-bezier(.44,0,.2,1)}
+.shut .drape{transform:scaleX(1.04)}
+@media(prefers-reduced-motion:no-preference){
+ .tvOn .ridge{animation:landscape 8s ease-in-out alternate infinite}
+ @keyframes landscape{to{transform:translateX(42px)}}
+}
+.remote{padding:0 6% 0 10%;min-width:0}
+.roomTag{font:700 .8rem/1.5 Consolas,monospace;text-transform:uppercase;letter-spacing:.08em;color:#89acff}
+#skills .remote h3{margin:6px 0 20px;font-size:clamp(1.85rem,3.8vw,3.5rem);line-height:1.04;letter-spacing:-.05em;color:white;text-shadow:none}
+.scenes{display:flex;gap:7px;margin-bottom:16px}
+.scenes button{flex:1;background:#ffffff0b;border:1px solid #8eafff44;border-radius:30px;font-weight:600;min-height:42px}
+.scenes button[aria-pressed=true]{background:#2458ff;border-color:#457aff}
+.scenes button:hover{border-color:white}
+.devices button{display:flex;align-items:center;width:100%;gap:12px;padding:14px 0;border-bottom:1px solid #879acf3d;font-weight:500}
+.devices button:hover{color:#aaceff}
+.devices svg{stroke-linejoin:round;stroke-linecap:round;stroke-width:1.6;color:#adc4ff}
+.devices small{margin-left:auto;color:#bec8e3}
+.devices i{display:flex;align-items:center;border-radius:16px;background:#46516d;width:36px;height:20px;padding:3px;transition:background .3s}
+.devices i:before{content:"";width:14px;height:14px;border-radius:100%;background:#fff;transition:transform .28s}
+.devices [aria-pressed=true] i{background:#3260ff}
+.devices [aria-pressed=true] i:before{transform:translateX(16px)}
+#skills .remote p{font-size:.93rem;line-height:1.4;color:#bbc6de;margin:16px 0 0;min-height:4.2em}
+@media(max-width:980px){.remote{padding:0 0 0 4%}.apartment{grid-template-columns:50% 50%}.devices button{gap:7px}}
+@media(max-width:760px){.apartment{grid-template-columns:100%;margin:24px 0 0}.apartment:before{mask-image:linear-gradient(black,transparent 65%)}.living{width:min(100%,400px);margin:auto}.remote{padding:12px 0 0}.devices button{font-size:.94rem;padding:11px 0}.scenes{margin-bottom:5px;font-size:.92rem}.roomTag{font-size:.72rem}#skills .remote h3{margin-bottom:13px}#skills .remote p{margin:12px 0 0;font-size:.85rem}}
+@media(max-width:390px){.devices button{font-size:.82rem;gap:6px}.devices svg{width:17px}.scenes{font-size:.83rem}}
+
+.helperBot{position:fixed;z-index:15;right:clamp(12px,3vw,50px);bottom:clamp(16px,4vh,48px);filter:drop-shadow(0 5px 0 #020e2488);touch-action:manipulation}
+.helperBot img{display:block;image-rendering:pixelated;margin:auto}
+.helperBot span{display:block;font:800 12px/1.5 Consolas,monospace;letter-spacing:1px;background:#061329;color:#80fdff;border:2px solid #73ddff;padding:0 6px}
+.helperBot:hover span{background:#80fdff;color:#061329}
+@media(prefers-reduced-motion:no-preference){
+ .helperBot img{animation:hoverBot 4.8s ease-in-out infinite}
+ .helperBot:hover img{animation-play-state:paused;rotate:7deg}
+ @keyframes hoverBot{0%,100%{transform:translateY(-3px)}50%{transform:translateY(-10px)}}
+}
+dialog.arcade{width:min(650px,95vw);background:#07162e;border:2px solid #59deff;border-radius:4px;color:#edfcff;box-shadow:6px 6px #1657ec;font:700 1rem/1.4 Consolas,monospace}
+.arcade::backdrop{background:#030b1ccc}
+.cabinet{padding:clamp(12px,3vw,25px)}
+.gameTop,.scoreRow,.pad{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.arcade .gameTop h2{color:#fff;font-size:clamp(1.13rem,4vw,2rem);margin:4px 0;letter-spacing:-.04em}
+.gameTop small{letter-spacing:.15em;color:#69f7ff}
+.leaveGame{height:40px;width:40px;flex-shrink:0;border:2px solid #4878a9;font-size:26px}
+.scoreRow{color:#78f3ff;font-size:clamp(.78rem,2.4vw,1.05rem);margin:12px 0}
+.scoreRow b{color:#ff7491;letter-spacing:.1em;font-size:1.26em}
+.playfield{position:relative;border:2px solid #2259aa}
+.arcade canvas{display:block;width:100%;image-rendering:pixelated;cursor:crosshair;touch-action:none}
+.gamePrompt{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);background:#091638eb;padding:7px 12px;font-size:clamp(.83rem,3vw,1.2rem);white-space:nowrap;pointer-events:none;border:2px solid #65dbff}
+.pad{margin-top:16px;user-select:none;touch-action:none}
+.pad button{color:white;min-height:48px;background:#193567;box-shadow:inset 0 -4px #0f244d;flex:1}
+.pad button:nth-child(2){background:#2457fa;box-shadow:inset 0 -4px #1038bf;flex:2}
+.pad button:disabled{opacity:.55}
+.arcade button:active{translate:0 2px}
+.arcade button:hover{outline:2px solid #69f7ff}
+.arcade p{color:#b4d2ec;margin:16px 0 0;font:normal clamp(.85rem,2.5vw,1rem)/1.45 'Segoe UI',sans-serif}
+@media(max-width:600px){.helperBot img{width:44px;height:44px}.helperBot span{font-size:10px}.helperBot{bottom:14px;right:10px}.unlock{bottom:105px}}
+
+.lost{min-height:100svh;display:grid;grid-template-rows:auto 1fr;padding:clamp(18px,4vw,50px) 5vw;background:radial-gradient(ellipse at center,#18214399,transparent 70%),#151516;color:#fff}
+.lostBrand{display:flex;align-items:center;gap:10px;font-weight:700;width:max-content}
+.lost main{align-self:center;text-align:center;padding:24px 0}
+.lostArt{position:relative;margin:0 auto 2vh;width:min(86vw,84vh,780px)}
+.lostArt svg{width:100%;height:auto;overflow:visible}
+.lostArt img{position:absolute;left:42%;top:27%;width:16%;height:auto;image-rendering:pixelated;transform-origin:50% 4%}
+@media(prefers-reduced-motion:no-preference){.lostArt img{animation:drift 4.3s ease-in-out infinite alternate}@keyframes drift{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}}
+.lost main h1{width:auto;margin:0;line-height:1.07;font:900 clamp(2.1rem,5.6vw,4.9rem)/1 var(--headline);letter-spacing:-.06em}
+.lost main p{margin:18px auto 28px;color:#c4cce0;max-width:38ch;font-size:clamp(1rem,2vw,1.24rem)}
+.lost main a{display:inline-block;border:1px solid #ffffff55;font-weight:650;font-size:clamp(.85rem,2vw,1.06rem);border-radius:48px;margin:5px;padding:13px clamp(13px,3vw,30px)}
+.lost main a:first-child{background:#194fff;border-color:#194fff}
+.lost main a:hover{background:#fff;color:#11152b}
+
+@media(min-width:760px) and (prefers-reduced-motion:no-preference){
+ .helperBot{transition:transform 1.15s cubic-bezier(.15,.64,.2,1)}
+}
+@media(max-width:759px),(prefers-reduced-motion:reduce){.helperBot{transform:none!important}}
+.cutaway .lightBeam{pointer-events:none}
