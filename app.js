@@ -107,9 +107,11 @@ enableAssembly();
 // Blueprint is temporary. Never replace the saved light/dark preference.
 const exitDraft=$('#exitDraft');
 function draft(on){
+ const entering=on && exitDraft.hidden;
  document.documentElement.classList.toggle('blueprint',on);
  const restoreFocus=document.activeElement===exitDraft;
  exitDraft.hidden=!on;
+ if(entering||!on)document.dispatchEvent(new CustomEvent('super-mode',{detail:on}));
  if(!on && restoreFocus)$('header .brand').focus({preventScroll:true});
 }
 let taps=[],sequence='',lastKey=0;
@@ -258,23 +260,24 @@ function setPoint(i){
 function deliveryRoute(cell,slot){
  const target=[54+60*(cell%3),52+60*Math.floor(cell/3)];
  const rack=[42+48*slot,245];
- const lane=target[0]+(rack[0]>target[0]?30:-30);
+ const lane=target[0]===54?84:target[0]===174?144:(rack[0]>114?144:84);
  return [rack,[rack[0],208],[lane,208],[lane,target[1]],target];
 }
 function robotTable(root){
  const reserve=Array.from({length:4},(_,i)=>'<circle class="stock" cx="'+(42+i*48)+'" cy="245" r="11"/>').join('');
- const wheels=[[12,12],[216,12],[216,267],[12,267]].map(([x,y])=>
-  '<g transform="translate('+x+' '+y+')"><circle r="8" fill="#26354e" stroke="#90a5c4" stroke-width="2"/><g class="axisWheel"><circle cx="4" r="1.8" fill="white"/></g></g>').join('');
+
+ const roller=(x,y)=>'<g transform="translate('+x+' '+y+')"><circle r="5" fill="#516078" stroke="#c3cddb" stroke-width="1"/><circle r="1.8" fill="#edf2ff"/></g>';
+ const wheels=[13,218].map((x,i)=>'<g transform="translate('+x+' 12)"><rect x="-9" y="-10" width="18" height="20" rx="3" fill="#273453" stroke="'+(i?'#ffa959':'#4888ff')+'" stroke-width="2"/><circle r="5" fill="#0b1329"/><g class="axisWheel"><circle cx="2.8" r="1.4" fill="white"/></g><text x="'+(i?-20:20)+'" y="4" fill="var(--ink)" font-size="12" font-weight="bold" text-anchor="middle">'+(i?'B':'A')+'</text></g>').join('');
  const surface=document.createElement('div');
  surface.className='robotTable';
  root.querySelector('.cells').before(surface);
  surface.innerHTML=`
  <svg viewBox="0 0 228 279" class="robotBed" aria-hidden="true">
   <rect x="8" y="8" width="212" height="263" rx="8" fill="var(--bg)" stroke="var(--line)" stroke-width="2"/>
-  <path d="M12 12H216V267H12Z" stroke="#45577a" stroke-width="6"/>
-  <path d="M12 12H216V267H12Z" stroke="#a9bdda" stroke-width="1.4" stroke-dasharray="1 3"/>
+  <path d="M11 12V267H217V12" stroke="#8895ab" stroke-width="3"/>
   <path d="M24 221H204" stroke="var(--line)" stroke-width="1.3" stroke-dasharray="4 3"/>
   ${wheels}
+  ${roller(13,266)+roller(215,266)+roller(10,269)+roller(218,269)}
   <g class="gameRail">
    <path d="M12 -5H216M12 5H216" stroke="#465b7c" stroke-width="4"/>
    <path d="M12 -6H216M12 4H216" stroke="#b1cae8" stroke-width="1.5"/>
@@ -282,6 +285,8 @@ function robotTable(root){
    <rect x="209" y="-10" width="14" height="20" rx="3" fill="var(--brand)"/>
    <path d="M12 -5v10M216 -5v10" stroke="white" stroke-width="2.5"/>
   </g>
+  <g class="movingRollers">${roller(23,-13)+roller(208,-13)+roller(10,13)+roller(215,13)}</g>
+  <g class="gameBelts" fill="none" stroke-width="1.9"><path stroke="#4888ff"/><path stroke="#ff9d49"/></g>
   <g class="magnet">
    <rect x="-16" y="-14" width="32" height="28" rx="5" fill="#1d51f8" stroke="#aacaff" stroke-width="1.4"/>
    <circle r="10" fill="#283a59" stroke="#e2ecff" stroke-width="2.5"/>
@@ -294,16 +299,27 @@ function robotTable(root){
   <g class="cargo"><circle class="stock" r="11"/></g>
  </svg>`;
  surface.append(root.querySelector('.cells'));
+ const caption=document.createElement('p');
+ caption.className='driveLegend';
+ caption.textContent=t('A и B — два двигателя CoreXY. У каждого ремня свои свободные ролики внизу рамы и на поперечине.','A and B are the two CoreXY motors. Each belt has its own idlers at the bottom of the frame and on the gantry.');
+ root.querySelector('.playarea').after(caption);
  const q=s=>surface.querySelector(s),stock=surface.querySelectorAll('.robotBed > .stock');
  const wheelsMoving=surface.querySelectorAll('.axisWheel');
  let pos,frame=0;
  function place(x,y){
   pos=[x,y];
+  q('.movingRollers').setAttribute('transform','translate(0 '+y+')');
+  const upper=y-8,lower=y+13;
+  // Each belt runs from one carriage clamp, around one drive and two return idlers, to the opposite clamp.
+  q('.gameBelts path:first-child').setAttribute('d',
+   'M'+(x-12)+' '+upper+'H23a5 5 0 0 1-5-5V12a5 5 0 0 0-10 0V266a5 5 0 0 0 5 5H215a5 5 0 0 0 5-5V'+lower+'a5 5 0 0 0-5-5H'+(x+12));
+  q('.gameBelts path:last-child').setAttribute('d',
+   'M'+(x+12)+' '+upper+'H208a5 5 0 0 0 5-5V12a5 5 0 0 1 10 0V269a5 5 0 0 1-5 5H10a5 5 0 0 1-5-5V'+lower+'a5 5 0 0 1 5-5H'+(x-12));
   q('.gameRail').setAttribute('transform','translate(0 '+y+')');
   const transform='translate('+x+' '+y+')';
   q('.magnet').setAttribute('transform',transform);
   q('.cargo').setAttribute('transform',transform);
-  wheelsMoving.forEach((g,i)=>g.setAttribute('transform','rotate('+(x+(i%2?y:-y))*4+')'));
+  wheelsMoving.forEach((g,i)=>g.setAttribute('transform','rotate('+((x-54)+(i?-1:1)*(y-52))*180/(5*Math.PI)+')'));
  }
  function halt(){
   cancelAnimationFrame(frame);frame=0;
@@ -311,7 +327,7 @@ function robotTable(root){
   q('.route').removeAttribute('d');
  }
  function reset(){
-  halt();place(24,208);
+  halt();place(42,208);
   stock.forEach(ring=>ring.removeAttribute('visibility'));
  }
  function deliver(cell,slot,done){
@@ -392,6 +408,10 @@ function boardDemo(d){
  let board,sensors,end,busy=false,used=0;
  function draw(message,reply){
   end=finish(board);
+  if(end?.winner===0){
+   if(!exitDraft.hidden)message+=t(' · ★ Достижение «На равных»',' · ★ Achievement: Perfect match');
+   save('draw','1');
+  }
   grid.setAttribute('aria-busy',busy);
   d.querySelector('.rackLabel').textContent=t('В запасе','In reserve')+' · '+(4-used);
   cells.forEach((c,i)=>{
@@ -625,11 +645,32 @@ function delayDemo(d){
  modes.forEach((b,i)=>b.onclick=()=>{fixed=!!i;calc()});
  inputs.forEach(el=>el.oninput=calc);calc()
 }
+
 function siteDemo(d){
- function draw(){
-  d.innerHTML='<h3>'+t('Оформление сайта','Site appearance')+'</h3><p>'+t('Выбранная тема сохранится в этом браузере.','Your theme choice is saved in this browser.')+'</p><button class="btn">'+(dark?t('Включить светлую тему','Use light theme'):t('Включить тёмную тему','Use dark theme'))+'</button>';
-  $('#demo button').onclick=()=>{toggleTheme();draw();$('#demo button').focus()}
- }draw()
+ const label=t('Ширина экрана','Screen width');
+ d.innerHTML='<h3>'+t('Как меняется вёрстка','Responsive layout')+'</h3>'+
+ '<p>'+t('Потяните ползунок. На ширине 760 пикселей меню сворачивается, а робот переезжает под заголовок.','Drag the slider. At 760 pixels the menu collapses and the robot moves below the headline.')+'</p>'+
+ '<div class="viewportLab"><div class="mockPage" aria-hidden="true"><div class="mockNav"><b></b><span></span><i></i></div><div class="mockBody"><div class="mockCopy"><div class="mockLines"></div></div><div class="mockRobot"></div></div></div></div>'+
+ '<label class="screenLabel">'+label+' <strong></strong><input type="range" min="320" max="1440" step="1" value="1280"></label>'+
+ '<div class="sizes">'+[390,768,1280].map((w,i)=>'<button data-w="'+w+'">'+[t('Телефон','Phone'),t('Планшет','Tablet'),t('Монитор','Desktop')][i]+'</button>').join('')+'</div>';
+ const find=q=>d.querySelector(q);
+ const title=$('h1 .hello.'+(english?'en':'ru')).cloneNode(true);
+ find('.mockCopy').prepend(title);
+ for(const original of $$('.mini img')){
+  const img=new Image();img.src=original.src;img.alt='';find('.mockRobot').append(img);
+ }
+ const slider=find('input');
+ function update(){
+  const w=Number(slider.value),page=find('.mockPage');
+  page.classList.toggle('compact',w<=760);
+  page.style.width=(31+69*(w-320)/1120)+'%';
+  find('.screenLabel strong').textContent=w+' px';
+  slider.setAttribute('aria-valuetext',w+' px');
+  d.querySelectorAll('[data-w]').forEach(btn=>btn.setAttribute('aria-pressed',btn.dataset.w===slider.value));
+ }
+ slider.oninput=update;
+ d.querySelectorAll('[data-w]').forEach(btn=>btn.onclick=()=>{slider.value=btn.dataset.w;update()});
+ update();
 }
 $$('.card').forEach(card=>card.onclick=()=>{
  const id=card.dataset.id,item=cases[id];
