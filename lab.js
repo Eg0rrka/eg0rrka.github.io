@@ -131,11 +131,11 @@ const profiles=[[0,0,0],[1,1,0],[0,1,1]];
 let state=profiles[1].slice();
 function scene(){
  const current=profiles.findIndex(p=>p.every((bit,i)=>bit===state[i]));
- room.querySelector('.roomTag').textContent=t('Hi-Tech House · Демонстрация','Hi-Tech House · Demo');
+ room.querySelector('.roomTag').textContent=t('Hi-Tech House · Сценарии','Hi-Tech House · Scenes');
  room.querySelector('h3').textContent=t('Умный дом','Smart home');
- shortcut.textContent=t('Попробовать сценарии ↓','Try the scenes ↓');
+ shortcut.textContent=t('Умный дом ↓','Smart home ↓');
  const names=t(['Утро','Вечер','Кино'],['Morning','Evening','Cinema']);
- const actions=t(['Освещение','Шторы','Телевизор'],['Lighting','Curtains','TV']);
+ const actions=t(['Свет','Шторы','ТВ'],['Lights','Curtains','TV']);
  const status=t(['Выкл.','Вкл.','Открыты','Закрыты'],['Off','On','Open','Closed']);
  const notes=t(['Открываю шторы и выключаю свет и телевизор.','Закрываю шторы, включаю тёплый свет и выключаю телевизор.','Закрываю шторы, плавно гашу свет и включаю телевизор.','Ручное управление. Выбери сценарий, чтобы вернуться к автоматике.'],
  ['Curtains open. Lights and TV off.','Curtains closed, warm light on and TV off.','Curtains closed, lights fade out and TV turns on.','Manual control. Choose a scene to return to automation.']);
@@ -465,7 +465,8 @@ ${repeat(3,i=>`<path stroke="#f6c571" stroke-width="7" d="M119 ${202+i*20}H195"/
  <div class="devices">
  ${['M2 7L12 2 22 7 12 12ZM2 12L12 17 22 12M2 17L12 22 22 17','M9 2V7M15 2V7M6 7H18V11A6 6 0 0 1 6 11ZM12 17V22'].map(d=>'<button type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg><span></span><small></small><i></i></button>').join('')}
  </div><p role="status"></p></div>`;
-job.append(demo);
+const bio=document.createElement('div');bio.className='irzBio';
+bio.append(...job.children);job.append(bio,demo);
 const nets=demo.querySelectorAll('.net'),lights=demo.querySelectorAll('.portLamp');
 const pins=demo.querySelectorAll('.scenes button'),controls=demo.querySelectorAll('.devices button');
 let selected=0,connected=true,covered=false,pulse;
@@ -495,9 +496,9 @@ function render(animate=false){
  });
  const n=selected+1;
  demo.querySelector('p').textContent=!connected?
- t('Разъём X1 отключён. Цепь разомкнута, индикатор погас. Подключи кабель, чтобы восстановить сигнал.','X1 is unplugged. The circuit is open and the indicator is off. Reconnect the cable to restore the signal.'):
+ t('Цепь разомкнута. Подключи кабель к X1, чтобы индикатор снова загорелся.','X1 is unplugged. The circuit is open and the indicator is off. Reconnect the cable to restore the signal.'):
  covered?t('Горит индикатор '+n+'. Сними крышку, чтобы увидеть дорожку на плате.','Indicator '+n+' is on. Remove the cover to see the PCB trace.'):
- t('От контакта '+n+' разъёма X1 дорожка идёт через резистор R'+n+' к светодиоду '+n+'. Отключи кабель и посмотри, что изменится.','From pin '+n+' on X1, the trace runs through resistor R'+n+' to LED '+n+'. Unplug the cable to see what changes.');
+ t('Контакт '+n+' разъёма X1 → резистор R'+n+' → светодиод '+n+'. Отключи кабель, чтобы разомкнуть цепь.','Pin '+n+' on X1 → resistor R'+n+' → LED '+n+'. Unplug the cable to open the circuit.');
 }
 pins.forEach((b,i)=>b.onclick=()=>{selected=i;render(true)});
 controls[0].onclick=()=>{covered=!covered;render(true)};
@@ -508,4 +509,136 @@ demo.querySelector('.plug').onclick=()=>controls[1].click();
 demo.querySelector('.lid').onclick=()=>controls[0].click();
 $('#lang').addEventListener('click',()=>render());
 render();
+})();
+
+// Plan view. Highlight an individual channel or step through the active layout.
+// Optional audio is a stereo cue, not a discrete multichannel output.
+(()=>{
+'use strict';
+const cinema=document.createElement('section');
+cinema.id='cinema';cinema.className='apartment theater';
+cinema.setAttribute('aria-labelledby','hi-tech-house-name cinema-title');
+$('#hi-tech-house').append(cinema);
+const link=document.createElement('a');
+link.href='#cinema';link.className='tryHome';
+$('#hi-tech-house .tryHome').after(link);
+const positions={
+ L:[149,53,-.85,'Левая фронтальная','Front left'],
+ C:[220,53,0,'Центральная','Center'],
+ R:[291,53,.85,'Правая фронтальная','Front right'],
+ SW:[68,55,0,'Сабвуфер','Subwoofer'],
+ SL:[58,171,-1,'Левая боковая','Left surround'],
+ SR:[382,171,1,'Правая боковая','Right surround'],
+ BL:[146,251,-.7,'Левая тыловая','Back left'],
+ BR:[294,251,.7,'Правая тыловая','Back right']
+};
+const layouts=[['L','R','SW'],['L','C','R','SR','SL','SW'],['L','C','R','SR','BR','BL','SL','SW']];
+const names=['2.1','5.1','7.1'];
+const channels=Object.keys(positions);
+cinema.innerHTML=`
+<div class="living">
+<div class="floorPlan">
+<svg viewBox="0 0 440 286" aria-hidden="true">
+<defs>
+ <linearGradient id="seatTrim" x2="0" y2="1"><stop stop-color="#b79bff"/><stop offset="1" stop-color="#6240c9"/></linearGradient>
+ <linearGradient id="projector" x2="0" y2="1"><stop stop-color="#cc92ff" stop-opacity=".46"/><stop offset="1" stop-color="#835bf6" stop-opacity="0"/></linearGradient>
+ <linearGradient id="screenEdge"><stop stop-color="#8458ff"/><stop offset=".5" stop-color="#ffe4fd"/><stop offset="1" stop-color="#8458ff"/></linearGradient>
+</defs>
+<rect x="17" y="6" width="406" height="273" rx="19" fill="#141931" stroke="#514672" stroke-width="3"/>
+<rect x="26" y="15" width="388" height="255" rx="14" fill="#222344" stroke="#423969"/>
+<path d="M92 21H348L398 166H42Z" fill="url(#projector)"/>
+<path d="M91 18Q220 29 349 18" stroke="url(#screenEdge)" stroke-width="8" stroke-linecap="round"/>
+<g fill="#4a4774">${[20,412].map(x=>[55,105,155,205].map(y=>`<rect x="${x}" y="${y}" width="8" height="33" rx="4"/>`).join('')).join('')}</g>
+<ellipse cx="220" cy="168" rx="122" ry="81" stroke="#66628a" stroke-dasharray="4 6"/>
+<g class="soundRays"></g>
+<g transform="translate(220 164)">
+ <rect x="-42" y="-25" width="84" height="69" rx="20" fill="#0b1027"/>
+ <rect x="-32" y="-28" width="64" height="58" rx="14" fill="#7956d4" stroke="#bca7ff" stroke-width="2"/>
+ <rect x="-43" y="-19" width="13" height="47" rx="6" fill="url(#seatTrim)"/>
+ <rect x="30" y="-19" width="13" height="47" rx="6" fill="url(#seatTrim)"/>
+ <path d="M-25 27V12Q-24 -2 0 -2Q24 -2 25 12V27" fill="#272455"/>
+ <rect x="-37" y="21" width="74" height="17" rx="8" fill="url(#seatTrim)"/>
+ <circle r="16" fill="#11162f" stroke="#f1deff" stroke-width="3"/>
+ <path d="M-7 -23L0 -29 7 -23" stroke="#eddbff" stroke-width="3"/>
+</g></svg>
+${channels.map(id=>'<button type="button" class="speaker">'+id+'</button>').join('')}
+</div></div>
+<div class="remote"><div class="roomTag"></div><h3 id="cinema-title"></h3>
+<div class="scenes">${names.map(name=>'<button type="button">'+name+'</button>').join('')}</div>
+<div class="audition"><button type="button"></button><button type="button"></button></div>
+<p role="status"></p></div>`;
+for(const card of document.querySelectorAll('.experience > .apartment')){
+ card.querySelector('.scenes').before(card.querySelector('.living'));
+}
+const select=q=>cinema.querySelector(q);
+const speakers=Array.from(cinema.querySelectorAll('.speaker')),buttons=Array.from(cinema.querySelectorAll('.scenes button'));
+const [test,sound]=cinema.querySelectorAll('.audition button');
+let layout=1,selected='L',timer=null,audio=null,audible=false,failed=false;
+function cue(){
+ if(!audible||!audio)return;
+ const time=audio.currentTime,osc=audio.createOscillator(),gain=audio.createGain();
+ const pan=audio.createStereoPanner();
+ pan.pan.value=positions[selected][2];
+ osc.frequency.value=selected==='SW'?115:490;
+ gain.gain.setValueAtTime(0,time);
+ gain.gain.linearRampToValueAtTime(.065,time+.022);
+ gain.gain.exponentialRampToValueAtTime(.0001,time+.35);
+ osc.connect(gain).connect(pan).connect(audio.destination);
+ osc.start(time);osc.stop(time+.37);
+}
+function display(){
+ const active=layouts[layout];
+ link.textContent=t('Кинотеатр ↓','Cinema ↓');
+ select('.roomTag').textContent=t('Hi-Tech House · Акустика','Hi-Tech House · Audio');
+ select('h3').textContent=t('Домашний кинотеатр','Home cinema');
+ buttons.forEach((b,i)=>b.setAttribute('aria-pressed',layout===i));
+ let rays='';
+ speakers.forEach((b,i)=>{
+  const id=channels[i];
+  b.hidden=!active.includes(id);
+  if(b.hidden)return;
+  const [x,y,,ru,en]=positions[id],v=layout===1&&['SL','SR'].includes(id)?224:y;
+  b.style.left=(x/4.4)+'%';b.style.top=(v/2.86)+'%';
+  b.title=t(ru,en);b.setAttribute('aria-label',id+' · '+b.title);
+  b.setAttribute('aria-pressed',id===selected);
+  rays+='<path d="M'+x+' '+v+'L220 164" stroke="'+(id===selected?'#cfa9ff':'#8c83bc66')+'" stroke-width="'+(id===selected?3:1.5)+'" stroke-dasharray="5 6"/>';
+ });
+ select('.soundRays').innerHTML=rays;
+ test.textContent=timer?t('■ Стоп','■ Stop'):t('▶ Проверить каналы','▶ Test channels');
+ sound.textContent=audible?t('Звук вкл.','Sound on'):t('Звук выкл.','Sound off');
+ sound.setAttribute('aria-pressed',audible);
+ const [, , ,ru,en]=positions[selected];
+ select('p').textContent=selected+' · '+t(ru,en)+'. '+(failed?t('Аудио недоступно.','Audio unavailable.'):audible?t('Демонстрация в стерео.','Stereo preview.'):t('Нажми на колонку или запусти проверку.','Select a speaker or run the test.'));
+}
+function stop(){clearInterval(timer);timer=null}
+function choose(id){stop();selected=id;display();cue()}
+buttons.forEach((b,i)=>b.onclick=()=>{
+ layout=i;choose(['L','SL','BL'][i]);
+});
+speakers.forEach((b,i)=>b.onclick=()=>choose(channels[i]));
+test.onclick=()=>{
+ if(timer){stop();display();return}
+ let n=0;
+ selected=layouts[layout][0];
+ timer=setInterval(()=>{
+  if(++n===layouts[layout].length){stop();display();return}
+  selected=layouts[layout][n];display();cue();
+ },1250);
+ display();cue();
+};
+sound.onclick=async()=>{
+ if(audible){audible=false;display();return}
+ try{
+  audio??=new AudioContext();
+  await audio.resume();
+  if(!audio.createStereoPanner)throw Error('No stereo output');
+  audible=true;failed=false;cue();
+ }catch{audible=false;failed=true}
+ display();
+};
+function leave(){if(timer||audible){stop();audible=false;display()}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)leave()});
+if('IntersectionObserver' in window)new IntersectionObserver(([entry])=>{if(!entry.isIntersecting)leave()}).observe(cinema);
+$('#lang').addEventListener('click',display);
+display();
 })();

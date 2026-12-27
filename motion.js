@@ -425,7 +425,11 @@ reduce.addEventListener('change',dismissPreview);
 
 ;(()=>{
  const notice=document.createElement('div');
- notice.className='unlock';notice.hidden=true;notice.setAttribute('role','status');
+ notice.className='unlock';notice.hidden=true;const message=document.createElement('span'),dismiss=document.createElement('button');
+ message.setAttribute('role','status');
+ dismiss.type='button';dismiss.textContent='×';
+ dismiss.onclick=()=>{notice.hidden=true;exitDraft.focus({preventScroll:true})};
+ notice.append(message,dismiss);
  document.body.append(notice);
  const hud=document.createElement('span');hud.className='coords';hud.setAttribute('aria-hidden','true');
  stage.append(hud);
@@ -448,7 +452,7 @@ reduce.addEventListener('change',dismissPreview);
   c.putImageData(data,0,0);
  }
  const rig=$('.rig'),ctx=canvas($('.base'),176,148,'pixelRig');
- let sources,clock;
+ let sources;
  function paint(){
   if(exitDraft.hidden||!sources)return;
   const [chassis,bridge,head]=sources;
@@ -483,10 +487,14 @@ reduce.addEventListener('change',dismissPreview);
  new MutationObserver(paint).observe(rig.querySelector('.grip'),{attributes:true,attributeFilter:['transform']});
  $('#lang').addEventListener('click',letters);
  document.addEventListener('super-mode',event=>{
-  clearTimeout(clock);notice.hidden=!event.detail;
+  notice.hidden=!event.detail;
   if(!event.detail)return;
   prepare();paint();
-  notice.textContent=t('★ Поздравляю! Ты нашёл суперрежим. Ты крут!','★ Super mode unlocked! You rock!')+(get('draw')==='1'?t('  ◆ На равных','  ◆ Perfect match'):'');
-  clock=setTimeout(()=>notice.hidden=true,3200);
+  greeting();
  });
+ function greeting(){
+  dismiss.setAttribute('aria-label',t('Закрыть поздравление','Dismiss greeting'));
+  message.textContent=t('★ Поздравляю! Ты нашёл суперрежим. Ты крут!','★ Super mode unlocked! You rock!')+(get('draw')==='1'?t('  ◆ На равных','  ◆ Perfect match'):'');
+ }
+ $('#lang').addEventListener('click',greeting);
 })();

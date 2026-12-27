@@ -711,3 +711,53 @@ dialog.arcade{width:min(650px,95vw);background:#07162e;border:2px solid #59deff;
 .assemblyView .live .halo{opacity:.94;transition:opacity .4s}
 @media(max-width:980px){#skills .boardJob .category{font-size:.69rem}}
 @media(max-width:390px){.bench .scenes button{font-size:.76rem}}
+
+/* Equal work samples. The previous employer's description fills the left column. */
+#skills .experience{grid-template-columns:repeat(2,minmax(0,1fr))}
+#skills .experience>.apartment{grid-column:auto;align-self:stretch;display:block;padding:clamp(16px,1.8vw,28px)}
+#skills .experience>.apartment:before{mask-image:linear-gradient(black,transparent 90%)}
+#skills .experience .remote{padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+#skills .experience .remote h3{margin:0;font-size:clamp(1.48rem,2.4vw,2.25rem);line-height:1.13}
+#skills .experience .roomTag{font-size:clamp(.7rem,1.1vw,.79rem);line-height:1.2}
+.experience .living{--stageHeight:clamp(195px,18vw,260px);height:var(--stageHeight);width:100%;margin:0;display:grid;place-items:center}
+.living :is(.assemblyView,.cutaway){height:100%;width:100%;min-height:0}
+.experience .living{grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr)}
+.experience .scenes{margin:0}
+.experience .scenes button{font-size:clamp(.83rem,1.12vw,1rem)}
+.experience :is(.devices,.audition){display:flex;gap:7px;min-height:54px}
+.experience :is(.devices,.audition) button{flex:1;min-width:0;display:grid;justify-items:center;align-content:center;gap:2px;border-radius:10px;background:#ffffff09;border:1px solid #aebdec2e;font-size:clamp(.81rem,1.12vw,.98rem);padding:4px 0}
+.experience .devices :is(i,svg){display:none}
+.experience .devices small{margin:0;font-size:.81em}
+.experience .devices [aria-pressed=true]{background:#3256c93b;border-color:#789aff88}
+.bench .devices [aria-pressed=true]{background:#348b8233;border-color:#77e6ce88}
+.experience :is(.devices,.audition) button:hover{border-color:currentColor}
+#skills .experience .remote p{font-size:clamp(.85rem,1.1vw,.96rem);line-height:1.38;min-height:4.14em;margin:0}
+.irzBio>div+div{margin-top:24px;max-width:45ch}
+.irzBio>div+div h3{font-size:1.28rem;margin:0 0 8px;letter-spacing:-.03em}
+.irzBio>div+div p{color:var(--soft);font-size:1.08rem;line-height:1.48}
+.tryHome+.tryHome{margin-left:18px}
+.theater{background:#16132d}
+.theater:before{background:radial-gradient(ellipse at 50% 37%,#704eab66,transparent 70%),linear-gradient(90deg,#c294ff11 1px,transparent 1px),linear-gradient(#c294ff11 1px,transparent 1px);background-size:auto,32px 32px,32px 32px}
+.theater .roomTag{color:#c6a9ff}
+.theater .scenes button[aria-pressed=true]{background:#7641e3;border-color:#ad86ff}
+.theater .audition button:first-child{flex:1.65}
+.theater .audition [aria-pressed=true]{background:#694fc067;border-color:#bd98ff}
+.floorPlan{position:relative;aspect-ratio:440/286;width:min(100%,calc(var(--stageHeight)*440/286));container-type:inline-size}
+.floorPlan svg{width:100%;height:100%;display:block;stroke:none;fill:none;position:absolute;inset:0}
+.speaker{position:absolute;transform:translate(-50%,-50%);border-radius:8px;width:12%;min-width:30px;height:19%;min-height:29px;font:700 clamp(11px,4cqw,15px)/1 Consolas,monospace;background:#191431;color:#edebff;box-shadow:0 3px #070d21;border:1.5px solid #8e85cb}
+.speaker[aria-pressed=true]{background:#e5ccff;color:#261541;border-color:white;box-shadow:0 0 16px #cf99ffab}
+.speaker:hover{border-color:white}
+@media(prefers-reduced-motion:no-preference){.soundRays path[stroke-width="3"]{animation:waveToSeat 1s linear 1}@keyframes waveToSeat{from{stroke-dashoffset:66}to{stroke-dashoffset:0}}}
+@media(max-width:760px){
+ #skills .experience{grid-template-columns:minmax(0,1fr)}
+ .experience .living{--stageHeight:min(53vw,248px)}
+ #skills .experience .remote h3{font-size:clamp(1.31rem,5.9vw,1.88rem)}
+ .irzBio>div+div{max-width:none;margin-top:16px}
+ .irzBio>div+div h3{font-size:1.14rem}
+ .irzBio>div+div p{font-size:1.02rem}
+}
+@media(max-width:370px){.tryHome+.tryHome{margin-left:10px}.tryHome{font-size:.89rem}.experience .audition button{font-size:.75rem}.experience .scenes button{font-size:.77rem}}
+.unlock:not([hidden]){display:flex;align-items:center;gap:12px;padding:8px 8px 8px 15px;pointer-events:auto;max-width:min(620px,calc(100vw - 210px))}
+.unlock button{flex-shrink:0;width:38px;height:38px;color:#99f5ff;font:700 24px/1 monospace;background:#103857;border:1px solid #5895af}
+.unlock button:hover{color:#051d3a;background:#78e8ff}
+@media(max-width:1120px){.unlock:not([hidden]){bottom:112px;max-width:92vw;font-size:.91rem}}
