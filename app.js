@@ -84,9 +84,9 @@ room:{
  ['Чтобы выровнять звук в этой точке, я задерживаю более ранний канал в Voicemeeter. Калькулятор ниже показывает, какую поправку внести по результатам замера.','To align the sound at that spot, I delay the earlier channel in Voicemeeter. This calculator uses measured arrival times to show the adjustment.']
  ]},
 web:{
- status:['Веб-разработка · Первая версия','Web development · First release'],
+ status:['Веб-разработка · Дизайн и код','Web development · Design and code'],
  text:[
- ['Я хотел, чтобы мои проекты можно было изучить прямо на странице. Поэтому у схемы CoreXY есть три вида, а у каждого узла — своё пояснение.','I wanted visitors to explore my projects directly on the page. The CoreXY schematic has three views and explanations for individual parts.'],
+ ['Я хотел, чтобы в портфолио можно было сыграть с роботом, разобрать его по слоям и увидеть, как меняется звук при настройке задержки. Для главной страницы выбрал стиль плаката и сделал робота главным героем.','I wanted visitors to play against the robot, explore it layer by layer and see how a delay changes audio timing. The home page is a poster with the robot in the lead role.'],
  ['Геометрия механизма задана в коде. Скрипт на Node.js строит проекции деталей и сохраняет их в WebP. Браузер перемещает готовые слои, поэтому для просмотра не нужен 3D-движок.','The mechanism is defined in code. A Node.js script projects the parts into WebP images. The browser moves those layers without requiring a 3D engine.'],
  ['Сайт адаптируется к экрану, запоминает тему и язык в браузере и подбирает соответствующую версию резюме.','The site adapts to the screen, remembers your theme and language locally, and offers the matching CV.']
  ]}
