@@ -139,7 +139,7 @@ function theme(){
  $('#theme use').setAttribute('href',dark?'#sun':'#moon');
  $('#theme').setAttribute('aria-label',dark?t('Светлая тема','Light theme'):t('Тёмная тема','Dark theme'));
 }
-function toggleTheme(){dark=!dark;save('theme',dark?'dark':'light');theme()}
+function toggleTheme(){dark=!dark;save('theme',dark?'dark':'light');theme();document.dispatchEvent(new Event('folio-theme'))}
 $('#theme').onclick=toggleTheme;
 $$('[data-en]').forEach(el=>el.dataset.ru=el.textContent);
 function translate(){
@@ -154,7 +154,7 @@ function translate(){
  $$('.dismiss').forEach(b=>b.setAttribute('aria-label',t('Закрыть','Close')));
  pins.forEach((pin,i)=>pin.setAttribute('aria-label',t(...parts[i][0])));
  $('.board').alt=t('Игровая пластина с магнитными фигурами','Board with magnetic pieces');
- $('.base').alt=t('Механизм CoreXY','CoreXY mechanism');
+ $('.base').setAttribute('aria-label',t('Механизм CoreXY','CoreXY mechanism'));
  showPart(activePart);theme();stripLabels()
 }
 translate();
@@ -252,6 +252,114 @@ function setPoint(i){
  const x=i%3*100,y=Math.floor(i/3)*100;
  return {x,y,a:(x+y)*80,b:(x-y)*80}
 }
+// Coordinates in the top-down game illustration. Storage is below the grid.
+// Travel in the lanes BETWEEN rows/columns so a carried ring never sweeps
+// through the centre of an occupied cell, even on the last turn.
+function deliveryRoute(cell,slot){
+ const target=[54+60*(cell%3),52+60*Math.floor(cell/3)];
+ const rack=[42+48*slot,245];
+ const lane=target[0]+(rack[0]>target[0]?30:-30);
+ return [rack,[rack[0],208],[lane,208],[lane,target[1]],target];
+}
+function robotTable(root){
+ const reserve=Array.from({length:4},(_,i)=>'<circle class="stock" cx="'+(42+i*48)+'" cy="245" r="11"/>').join('');
+ const wheels=[[12,12],[216,12],[216,267],[12,267]].map(([x,y])=>
+  '<g transform="translate('+x+' '+y+')"><circle r="8" fill="#26354e" stroke="#90a5c4" stroke-width="2"/><g class="axisWheel"><circle cx="4" r="1.8" fill="white"/></g></g>').join('');
+ const surface=document.createElement('div');
+ surface.className='robotTable';
+ root.querySelector('.cells').before(surface);
+ surface.innerHTML=`
+ <svg viewBox="0 0 228 279" class="robotBed" aria-hidden="true">
+  <rect x="8" y="8" width="212" height="263" rx="8" fill="var(--bg)" stroke="var(--line)" stroke-width="2"/>
+  <path d="M12 12H216V267H12Z" stroke="#45577a" stroke-width="6"/>
+  <path d="M12 12H216V267H12Z" stroke="#a9bdda" stroke-width="1.4" stroke-dasharray="1 3"/>
+  <path d="M24 221H204" stroke="var(--line)" stroke-width="1.3" stroke-dasharray="4 3"/>
+  ${wheels}
+  <g class="gameRail">
+   <path d="M12 -5H216M12 5H216" stroke="#465b7c" stroke-width="4"/>
+   <path d="M12 -6H216M12 4H216" stroke="#b1cae8" stroke-width="1.5"/>
+   <rect x="5" y="-10" width="14" height="20" rx="3" fill="var(--brand)"/>
+   <rect x="209" y="-10" width="14" height="20" rx="3" fill="var(--brand)"/>
+   <path d="M12 -5v10M216 -5v10" stroke="white" stroke-width="2.5"/>
+  </g>
+  <g class="magnet">
+   <rect x="-16" y="-14" width="32" height="28" rx="5" fill="#1d51f8" stroke="#aacaff" stroke-width="1.4"/>
+   <circle r="10" fill="#283a59" stroke="#e2ecff" stroke-width="2.5"/>
+   <circle r="4.5" class="pole" fill="#9bb6db"/>
+   <circle r="17" class="flux" fill="none" stroke="#49eaff" stroke-dasharray="3 3" stroke-width="1.6"/>
+  </g>
+  <g fill="var(--light)" stroke="var(--line)">${reserve.replaceAll('class="stock"','class="slot"')}</g>
+  <path class="route" stroke="var(--blue)" stroke-width="1.7" stroke-dasharray="3 4"/>
+  ${reserve}
+  <g class="cargo"><circle class="stock" r="11"/></g>
+ </svg>`;
+ surface.append(root.querySelector('.cells'));
+ const q=s=>surface.querySelector(s),stock=surface.querySelectorAll('.robotBed > .stock');
+ const wheelsMoving=surface.querySelectorAll('.axisWheel');
+ let pos,frame=0;
+ function place(x,y){
+  pos=[x,y];
+  q('.gameRail').setAttribute('transform','translate(0 '+y+')');
+  const transform='translate('+x+' '+y+')';
+  q('.magnet').setAttribute('transform',transform);
+  q('.cargo').setAttribute('transform',transform);
+  wheelsMoving.forEach((g,i)=>g.setAttribute('transform','rotate('+(x+(i%2?y:-y))*4+')'));
+ }
+ function halt(){
+  cancelAnimationFrame(frame);frame=0;
+  surface.classList.remove('moving','carrying');
+  q('.route').removeAttribute('d');
+ }
+ function reset(){
+  halt();place(24,208);
+  stock.forEach(ring=>ring.removeAttribute('visibility'));
+ }
+ function deliver(cell,slot,done){
+  const route=deliveryRoute(cell,slot),origin=pos;
+  const length=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+  const travel=route.slice(1).map((pt,i)=>length(route[i],pt));
+  const approach=260+length(pos,route[0])*1.2;
+  const pick=approach+145,release=pick+travel.reduce((a,b)=>a+b)*3.1+320;
+  const at=performance.now();
+  function between(a,b,u){
+   place(a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u);
+  }
+  function pickup(){
+   if(surface.classList.contains('carrying'))return;
+   stock[slot].setAttribute('visibility','hidden');
+   root.querySelector('.rackLabel').textContent=t('В запасе','In reserve')+' · '+(3-slot);
+   surface.classList.add('carrying');
+  }
+  function arrive(){
+   stock[slot].setAttribute('visibility','hidden');
+   place(...route.at(-1));halt();done();
+  }
+  function tick(now){
+   if(!modal.open||!root.contains(surface)){halt();return}
+   const time=now-at;
+   if(time>=release+130||reduce.matches){arrive();return}
+   if(time<approach)between(origin,route[0],easeBetween(time,0,approach));
+   else{
+    pickup();
+    let t=time-pick;
+    for(let i=0;i<travel.length;i++){
+     const duration=80+travel[i]*3.1;
+     if(t<=duration){between(route[i],route[i+1],easeBetween(t,0,duration));break}
+     t-=duration;
+     if(i===travel.length-1)place(...route.at(-1));
+    }
+   }
+   frame=requestAnimationFrame(tick);
+  }
+  if(reduce.matches){arrive();return}
+  q('.route').setAttribute('d','M'+route.map(pt=>pt.join(' ')).join('L'));
+  surface.classList.add('moving');
+  frame=requestAnimationFrame(tick);
+ }
+ modal.addEventListener('close',halt,{once:true});
+ return {reset,deliver};
+}
+
 function boardDemo(d){
  const name=i=>'ABC'[i%3]+(1+Math.floor(i/3));
  const label=(ru,en)=>t(ru,en);
@@ -262,7 +370,7 @@ function boardDemo(d){
   <div class="cells"></div>
   <div class="readings"><span>${label('Датчики Холла','Hall sensors')}</span>
   <div class="sensorgrid" aria-hidden="true">${'<i>0</i>'.repeat(9)}</div>
-  <small>${label('1 — есть фишка','1 — occupied')}</small></div>
+  <small>${label('1 — есть фишка','1 — occupied')}</small><small class="rackLabel"></small></div>
  </div>
  <output aria-live="polite"></output>
  <div class="driveinfo"></div>
@@ -274,20 +382,22 @@ function boardDemo(d){
  <details class="kinematics"></details>`;
  const motion=d.querySelector('.kinematics');kinematics(motion);
  d.querySelector('.jumpmotion').onclick=()=>{motion.open=true;motion.scrollIntoView({block:'start',behavior:'instant'})};
- const grid=$('.cells');
+ const robot=robotTable(d),grid=d.querySelector('.cells');
  const cells=Array.from({length:9},(_,i)=>{
   let button=document.createElement('button');
   button.onclick=()=>move(i);
   grid.append(button);
   return button
  });
- let board,sensors,end;
+ let board,sensors,end,busy=false,used=0;
  function draw(message,reply){
   end=finish(board);
+  grid.setAttribute('aria-busy',busy);
+  d.querySelector('.rackLabel').textContent=t('В запасе','In reserve')+' · '+(4-used);
   cells.forEach((c,i)=>{
    c.textContent=board[i]===1?'○':board[i]===-1?'×':'';
-   c.className=(board[i]===1?'robot':'')+(end?.line.includes(i)?' won':'');
-   c.disabled=Boolean(end||board[i]);
+   c.className=(board[i]===1?'robot':board[i]===-1?'human':'')+(end?.line.includes(i)?' won':'');
+   c.disabled=Boolean(busy||end||board[i]);
    c.setAttribute('aria-label',name(i)+(board[i]===1?' O':board[i]===-1?' X':''));
   });
   $$('.sensorgrid i').forEach((el,i)=>{el.textContent=Number(sensors[i]);el.classList.toggle('on',!!sensors[i])});
@@ -298,7 +408,7 @@ function boardDemo(d){
   box.innerHTML='<span>'+t('Цель каретки','Carriage target')+' '+name(reply)+' · X '+x+' / Y '+y+t(' мм',' mm')+'</span><b>'+t('Шаги от нуля','Steps from home')+' · A '+a+' / B '+b+'</b>'
  }
  function move(i){
-  if(end||board[i])return;
+  if(busy||end||board[i])return;
   let next=sensors.slice();next[i]=true;
   let found=detected(sensors,next);
   if(found<0)return;
@@ -306,10 +416,15 @@ function boardDemo(d){
   let log=t('Ваш ход','You')+' '+name(found);
   if(finish(board)){draw(log);return}
   const reply=searchMove(board).cell;
-  board[reply]=1;sensors[reply]=true;
-  draw(log+' · '+t('Ответ робота','Robot')+' '+name(reply),reply)
+  busy=true;
+  draw(log+' · '+t('Робот ставит нолик в ','Placing O at ')+name(reply),reply);
+  robot.deliver(reply,used,()=>{
+   board[reply]=1;sensors[reply]=true;
+   used++;busy=false;
+   draw(log+' · '+t('Ответ робота','Robot')+' '+name(reply),reply);
+  });
  }
- function reset(){board=Array(9).fill(0);sensors=Array(9).fill(false);draw(t('Ваш ход','Your move'))}
+ function reset(){robot.reset();busy=false;used=0;board=Array(9).fill(0);sensors=Array(9).fill(false);draw(t('Ваш ход','Your move'))}
  $('.restart').onclick=reset;reset();
 }
 

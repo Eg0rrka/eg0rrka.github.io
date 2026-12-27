@@ -85,7 +85,9 @@ input{display:block;background:var(--bg);width:100%;padding:8px;border:1px solid
 }
 @media(max-width:355px){.playarea{gap:9px}.readings span,.readings small{font-size:.75rem}.inside{padding:27px 15px}}
 
-#closeModal{position:sticky;top:10px;float:right;z-index:3;margin:-10px -8px 0 0;box-shadow:0 1px 5px var(--shadow)}
+.modalBar{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--bg);margin-top:-18px;padding:7px 0}
+dialog{scroll-padding-top:62px}
+#closeModal{position:static;flex:none;box-shadow:0 1px 5px var(--shadow)}
 .reach{display:flex;flex-wrap:wrap;gap:12px 24px;margin-top:24px;color:var(--soft)}
 .reach a{display:flex;align-items:center;gap:8px;font-size:.95rem;font-weight:550;min-height:30px}
 .reach a:hover{color:var(--blue);text-decoration:underline;text-underline-offset:4px}
@@ -437,3 +439,120 @@ dialog{border:1px solid var(--line);border-radius:16px}
  #exitDraft svg:first-child{display:none}
  #exitDraft span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 }
+
+/* Robot subassemblies share a 440 × 370 projection. */
+.stage .base,.rig{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.stage .base{transition:transform .65s cubic-bezier(.25,.65,.25,1)}
+.model.auto .stage .base{transition:none}
+.rig{stroke:none;overflow:visible}
+.stage .pin.carriage{top:calc(59% + var(--pin-y,0%));transition:box-shadow .2s,top .55s}
+.model[data-mode=mechanism] .stage .carriage{top:calc(47% + var(--pin-y,0%))}
+.model.auto .stage .carriage{top:calc(59% - 7% * var(--frame) + var(--pin-y,0%));transition:none}
+.blueprint .stage .base{filter:url(#cyanotype)}
+@media (pointer:fine){.model:not([data-mode=assembled]) .stage{cursor:crosshair}}
+
+/* The animated logo still uses the original SVG. */
+.bands{position:relative;display:block;width:38px;height:38px;flex:none}
+.brand .bands img{width:100%;height:100%;position:absolute;inset:0}
+.bands img:first-child{clip-path:inset(0 0 66% 0)}
+.bands img:nth-child(2){clip-path:inset(34% 0 34% 0)}
+.bands img:last-child{clip-path:inset(66% 0 0 0)}
+footer .bands{width:30px;height:30px}
+@media(max-width:760px){header .bands{width:36px;height:36px}}
+@media(max-width:389px){header .bands{width:31px;height:31px}}
+
+/* Working miniatures printed on the paper section. */
+#skills .block{--figure:min(16vw,194px);--col:46%;--space:clamp(16px,2.1vw,36px)}
+#skills .experience{grid-template-columns:var(--col) 1fr;gap:var(--space)}
+#skills .skill{grid-template-columns:var(--figure) calc(var(--col) - var(--figure) - var(--space)) minmax(0,1fr);gap:var(--space);padding:clamp(20px,2vw,34px) 0}
+#skills .skill h3{line-height:1.04;text-wrap:balance;overflow-wrap:break-word}
+.currentJob{display:grid;grid-template-columns:var(--figure) 1fr;column-gap:var(--space);align-items:end}
+.currentJob h3{align-self:start}
+.demoArt{display:block;width:100%;position:relative;color:var(--blue);border:0;line-height:1;align-self:center}
+.demoArt:disabled{cursor:default}
+.demoArt svg.machine,.lightPreview svg.machine{display:block;width:100%;height:auto;overflow:visible;stroke:#181c29;fill:none;stroke-width:1.6}
+.machine .filament,.machine .pulseTrace{stroke-linecap:butt}
+.demoArt svg.repeatIcon{position:absolute;right:-5px;bottom:-6px;width:20px;height:20px;padding:2px;background:var(--paper);border-radius:50%;color:var(--blue);stroke-width:2.1;transition:transform .4s}
+.demoArt:is(:hover,:focus-visible) .repeatIcon{transform:rotate(-60deg)}
+.demoArt:disabled .repeatIcon{display:none}
+.homeSwitch{grid-row:1/3;grid-column:1;align-self:center}
+.switchLight{display:inline-flex;align-items:center;gap:6px;color:var(--blue);font:600 clamp(.74rem,1vw,.89rem)/1.2 'Segoe UI',sans-serif;margin-top:8px}
+.switchLight:before{content:'';border:1.5px solid var(--blue);border-radius:100%;width:7px;height:7px}
+.dark .switchLight:before{background:var(--blue)}
+.homeSwitch:hover .switchLight{text-decoration:underline}
+.atNight{opacity:0;transition:opacity .42s ease-in-out}
+.dark .homeSwitch .atNight,.lightPreview.lit .atNight{opacity:1}
+.homeSwitch .atNight:last-child,.lightPreview .atNight:last-child{transition-delay:.12s}
+.lightPreview{position:absolute;right:0;top:calc(100% + 10px);width:min(224px,54vw);background:var(--bg);border:1px solid var(--line);border-radius:20px;box-shadow:0 12px 30px #0002;pointer-events:none;padding:12px 16px 16px}
+@media(prefers-reduced-motion:no-preference){
+ .lightPreview{animation:lightCue 2.6s ease both}
+ @keyframes lightCue{0%,100%{opacity:0;transform:translateY(-8px)}9%,87%{opacity:1;transform:translateY(0)}}
+}
+@media(max-width:1020px) and (min-width:761px){
+ #skills .block{--figure:14vw;--col:47%;--space:14px}
+ #skills .skill h3,.currentJob h3{font-size:clamp(1.09rem,2.3vw,1.42rem)}
+ .currentJob .category{font-size:.72rem;letter-spacing:.03em}
+ .switchLight{font-size:.7rem;gap:3px}
+}
+@media(max-width:760px){
+ #skills .block{--figure:clamp(113px,32vw,166px);--space:16px}
+ #skills .experience{grid-template-columns:1fr}
+ #skills .skill{grid-template-columns:var(--figure) minmax(0,1fr);gap:14px var(--space);padding:26px 0}
+ #skills .skill h3{font-size:clamp(1.2rem,4.7vw,1.65rem)}
+ #skills .skill p{grid-column:1/-1}
+ .currentJob .category{letter-spacing:.03em;font-size:.78rem}
+ .currentJob h3{font-size:clamp(1.15rem,4.8vw,1.6rem)}
+ .switchLight{font-size:.7rem;gap:3px}
+}
+@media(max-width:370px){
+ #skills .block{--figure:101px;--space:11px}
+ #skills .skill h3{font-size:1.05rem}
+ .currentJob h3{font-size:1.02rem}
+ .currentJob .category{font-size:.7rem}
+ .switchLight:before{display:none}
+}
+
+
+/* Top view of the magnetic carriage. Grid and reserve share SVG coordinates. */
+.robotTable{position:relative;flex:none;width:min(56%,238px);aspect-ratio:228/279;container-type:inline-size}
+.robotBed{display:block;width:100%;height:100%;fill:none;stroke:none;pointer-events:none}
+.robotBed .stock{fill:none;stroke:var(--ink);stroke-width:4}
+.robotBed .slot{fill:none;stroke-width:1.6}
+.robotBed .cargo,.robotBed .flux{visibility:hidden}
+.robotBed .magnet,.robotBed .gameRail{opacity:.42}
+.moving .robotBed .magnet,.moving .robotBed .gameRail{opacity:1}
+.carrying .robotBed .cargo,.carrying .robotBed .flux{visibility:visible}
+.carrying .robotBed .cargo .stock{stroke:white}
+.carrying .robotBed .pole{fill:#63fff2}
+.playarea .robotTable .cells{position:absolute;inset:7.8853% 10.5263% auto;width:78.9474%;height:64.5161%;gap:0;grid-template-rows:repeat(3,1fr)}
+.playarea .robotTable .cells button{
+ position:relative;min-width:0;min-height:0;width:94%;height:94%;justify-self:center;align-self:center;
+ font-size:0;background:color-mix(in srgb,var(--light) 44%,transparent);border-radius:7px
+}
+.playarea .robotTable .cells button:hover:enabled{background:var(--tint);border-color:var(--blue)}
+.playarea .robotTable .cells button.won{border-color:var(--blue);background:var(--tint)}
+.playarea .robotTable .cells button.robot:after{
+ content:'';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);box-sizing:border-box;width:11.4cqw;aspect-ratio:1;border:1.76cqw solid var(--ink);border-radius:50%
+}
+.robotTable .human:before,.robotTable .human:after{
+ content:'';position:absolute;top:50%;left:50%;width:14cqw;height:2.1cqw;border-radius:4px;
+ background:var(--blue);transform:translate(-50%,-50%) rotate(45deg)
+}
+.robotTable .human:after{transform:translate(-50%,-50%) rotate(-45deg)}
+#demo .playarea{gap:clamp(12px,3vw,34px);margin:14px 0}
+#demo .readings{min-width:0}
+#demo .readings small{display:block}
+#demo .readings .rackLabel{margin-top:14px;color:var(--ink);font-weight:600}
+@media(max-width:540px){
+ .robotTable{width:min(61%,212px)}
+ #demo .playarea{gap:9px}
+ .readings .rackLabel{font-size:.77rem}
+}
+@media(max-width:375px){
+ #demo .playarea{flex-direction:column;gap:12px}
+ .robotTable{width:min(96%,207px)}
+ #demo .readings{display:grid;grid-template-columns:1fr auto;align-items:center;text-align:left;gap:2px 8px}
+ #demo .readings .sensorgrid{grid-row:1/4;grid-column:2;margin:0}
+ #demo .readings .rackLabel{margin:0}
+}
+
