@@ -516,7 +516,7 @@ labels();$('#lang').addEventListener('click',labels);
 
 })();
 
-// Plan view with illustrative mixes and individual speaker cues.
+// Plan view with all sound paths and individual speaker cues.
 // Optional audio is a stereo cue, not a discrete multichannel output.
 (()=>{
 'use strict';
@@ -575,15 +575,13 @@ ${channels.map(id=>'<button type="button" class="speaker">'+id+'</button>').join
 </div></div>
 <div class="remote"><div class="cinemaTag"><div class="roomTag"></div><button class="extraSub" type="button"></button></div><h3 id="cinema-title"></h3>
 <div class="scenes">${names.map(name=>'<button type="button">'+name+'</button>').join('')}</div>
-<div class="mixes">${[0,1,2,3].map(()=>'<button type="button"></button>').join('')}</div>
 <p role="status"></p></div>`;
 for(const card of document.querySelectorAll('.experience > .apartment')){
  card.querySelector('.scenes').before(card.querySelector('.living'));
 }
 const select=q=>cinema.querySelector(q);
 const speakers=Array.from(cinema.querySelectorAll('.speaker')),buttons=Array.from(cinema.querySelectorAll('.scenes button'));
-const mixes=Array.from(cinema.querySelectorAll('.mixes button'));
-let layout=4,mix=3,solo=null,audio,dual=true;
+let layout=4,solo=null,audio,dual=true;
 const sub=select('.extraSub');
 sub.onclick=()=>{dual=!dual;solo=null;display()};
 function display(){
@@ -592,18 +590,10 @@ function display(){
  sub.textContent=t('Сабвуферы · ','Subs · ')+bass.length;
  sub.setAttribute('aria-pressed',dual);
  sub.title=t('Переключить один или два сабвуфера','Switch between one and two subs');
- const playing=solo?[solo]:[
-  layout?['C']:['L','R'],['L','R',...bass],
-  layout?active.filter(id=>!['L','R','C'].includes(id)):active,active.filter(id=>id.startsWith('T'))
- ][mix];
  link.textContent=t('Кинотеатр ↓','Cinema ↓');
  select('.roomTag').textContent=layout>2?'Dolby Atmos · '+names[layout].replace('.1.',dual?'.2.':'.1.'):t('Hi-Tech House · Акустика','Hi-Tech House · Audio');
  select('h3').textContent=t('Домашний кинотеатр','Home cinema');
  buttons.forEach((b,i)=>{b.textContent=names[i].replace('.1',dual?'.2':'.1');b.setAttribute('aria-pressed',layout===i)});
- mixes.forEach((b,i)=>{
-  b.hidden=i===3&&layout<3;b.textContent=t(['Диалог','Музыка','Эффекты','Сверху'],['Dialogue','Music','Effects','Above'])[i];
-  b.setAttribute('aria-pressed',!solo&&mix===i);
- });
  let rays='';
  speakers.forEach((b,i)=>{
   const id=channels[i];
@@ -612,9 +602,8 @@ function display(){
   const [x,y,,ru,en]=positions[id],v=(layout===1||layout===3)&&['SL','SR'].includes(id)?224:y;
   b.style.left=(x/4.4)+'%';b.style.top=(v/2.86)+'%';
   b.classList.toggle('overhead',id.startsWith('T'));b.textContent=id==='SW'&&dual?'SW1':id;b.title=t(ru,en);b.setAttribute('aria-label',b.textContent+' · '+b.title);
-  const on=playing.includes(id);
-  b.setAttribute('aria-pressed',on);
-  if(on){
+  b.setAttribute('aria-pressed',solo===id);
+  {
    const angle=Math.atan2(164-v,220-x)*180/Math.PI;
    rays+=`<g transform="translate(${x} ${v}) rotate(${angle})">
     <path d="M0 0H${Math.hypot(220-x,164-v)}" stroke="#bea7ff" stroke-width="2" stroke-dasharray="4 6"/>
@@ -622,13 +611,12 @@ function display(){
   }
  });
  select('.soundRays').innerHTML=rays;
- select('p').textContent=solo?solo+' · '+t(positions[solo][3],positions[solo][4])+t('. Нажми ещё раз, чтобы вернуться к сцене.','. Tap again to restore the scene.'):
- t('Активны · ','Playing · ')+playing.map(id=>id==='SW'&&dual?'SW1':id).join(' + ')+'. '+(layout>2?t('Бирюзовые — на потолке. ','Teal speakers are overhead. '):'')+t('Нажатие — стереопроба.','Tap for a stereo cue.');
+ select('p').textContent=solo?solo+' · '+t(positions[solo][3],positions[solo][4]):
+ (layout>2?t('Бирюзовым отмечены потолочные колонки. ','Teal speakers are overhead. '):'')+t('Нажми на колонку для короткой стереопробы.','Tap a speaker for a short stereo cue.');
 }
-buttons.forEach((b,i)=>b.onclick=()=>{layout=i;if(i<3&&mix===3)mix=2;solo=null;display()});
-mixes.forEach((b,i)=>b.onclick=()=>{mix=i;solo=null;display()});
+buttons.forEach((b,i)=>b.onclick=()=>{layout=i;solo=null;display()});
 speakers.forEach((b,i)=>b.onclick=async()=>{
- solo=solo===channels[i]?null:channels[i];display();
+ solo=channels[i];display();
  if(!solo)return;
  const id=solo;
  try{
