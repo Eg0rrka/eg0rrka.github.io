@@ -22,7 +22,76 @@ function beltRoute(s,x,y){
   [-127*s,y+12,x-24*s,y+12]
  ];
 }
+
+function makePlan(){
+ const toggle=document.createElement('button'),sheet=document.createElement('div');
+ const caption=model.querySelector('.caption');
+ const row=document.createElement('div');row.className='planRow';
+ caption.before(row);row.append(caption,toggle);
+ toggle.className='planToggle';toggle.type='button';toggle.setAttribute('aria-pressed','false');
+ sheet.className='planSheet';sheet.setAttribute('role','img');
+ const rings=(x,y)=>`<circle cx="${x}" cy="${y}" r="7"/><circle cx="${x}" cy="${y}" r="3"/>`;
+ const edges=[-1,1].map(s=>`
+  <path d="M${96*s} -128V128M${106*s} -128V128M-127 ${106*s}H127M-127 ${96*s}H127"/>
+  <rect x="${127*s-18}" y="-145" width="36" height="36" rx="3"/>
+  ${rings(127*s,-127)}${rings(127*s,127)}
+  <text x="${160*s}" y="-123">${s<0?'A':'B'}</text>
+  <rect x="${127*s-14}" y="113" width="28" height="28" rx="4" fill="none"/>
+ `).join('');
+ sheet.innerHTML=`<svg viewBox="0 0 440 370" aria-hidden="true">
+ <defs><pattern id="millimeterGrid" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M0 12V0H12" stroke="#90d5ff" opacity=".23" stroke-width=".7"/></pattern></defs>
+ <rect width="440" height="370" fill="url(#millimeterGrid)" stroke="none"/>
+ <g transform="translate(220 181)">
+ <path d="M-145 0H145M0 -145V145M-145 -150V-166M145 -150V-166M-144 -159H144M-136 -162L-144 -159L-136 -156M136 -162L144 -159L136 -156" opacity=".55"/>
+ <rect x="-84" y="-84" width="168" height="168" stroke-dasharray="4 4" fill="none" opacity=".6"/>
+ <path d="M-28 -84V84M28 -84V84M-84 -28H84M-84 28H84" stroke-dasharray="4 4" opacity=".6"/>
+ ${edges}
+ <g class="planRail"><path d="M-106 -6H106M-106 6H106"/>
+ ${[-1,1].map(s=>`<rect x="${101*s-13}" y="-20" width="26" height="40" rx="3"/>${rings(113*s,-19)}${rings(127*s,19)}`).join('')}</g>
+ <path class="planBelt" stroke="#64edff" stroke-width="2.4" fill="none"/>
+ <path class="planBelt" stroke="#ffb562" stroke-width="2.4" fill="none"/>
+ <g class="planHead"><rect x="-24" y="-18" width="48" height="36" rx="3"/><circle r="15"/><circle r="10" stroke="#67f6ff"/><path d="M-18 0H18M0 -18V18"/></g></g>
+ <path d="M22 334V302M22 334H55M19 308L22 302L25 308M49 331L55 334L49 337"/>
+ <text x="22" y="295">Y</text><text x="64" y="338">X</text>
+ <text x="222" y="349" class="viewName"></text><text x="393" y="349">XY / 01</text>
+ </svg>`;
+ stage.append(sheet);
+ const rail=sheet.querySelector('.planRail'),head=sheet.querySelector('.planHead'),belts=sheet.querySelectorAll('.planBelt');
+ let open=false;
+ function labels(){
+  toggle.textContent=open?t('К модели','Model'):t('Чертёж','Drawing');
+  sheet.setAttribute('aria-label',t('Чертёж CoreXY. Вид сверху','CoreXY top view'));
+  sheet.querySelector('.viewName').textContent=t('COREXY · ВИД СВЕРХУ','COREXY · TOP VIEW');
+ }
+ function show(on){
+  if(on===open)return;
+  sheet.getAnimations().forEach(a=>a.cancel());
+  if(activePart!==-1)showPart(-1);
+  open=on;model.classList.toggle('showPlan',on);
+  sheet.setAttribute('aria-hidden',!on);
+  toggle.setAttribute('aria-pressed',on);labels();
+  pins.forEach(pin=>pin.inert=on);
+  if(!reduce.matches)sheet.animate([{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0% 0 0)'}],
+    {duration:530,direction:on?'normal':'reverse',easing:'cubic-bezier(.42,0,.2,1)'});
+ }
+ toggle.onclick=()=>show(!open);
+ views.forEach(b=>b.addEventListener('click',()=>show(false)));
+ $('#lang').addEventListener('click',labels);labels();
+ sheet.setAttribute('aria-hidden','true');
+ return (x,y)=>{
+  move(rail,0,y);move(head,x,y);
+  [-1,1].forEach((side,i)=>{
+   const seg=beltRoute(side,x,y);let d='M'+seg[0][0]+' '+seg[0][1];
+   seg.forEach(([a,b,c,e],j)=>{
+    if(j)d+='A7 7 0 0 '+(side===1? (j===1?0:1):(j===1?1:0))+' '+a+' '+b;
+    d+='L'+c+' '+e;
+   });
+   attr(belts[i],'d',d);
+  });
+ };
+}
 function setupRobot(){
+ const plan=makePlan();
  const bridge=$('.gantry'),grip=$('.grip'),belts=$('.beltSpans');
  const spans=[-1,1].map(s=>{
   const g=document.createElementNS(svgNS,'g');
@@ -43,6 +112,7 @@ function setupRobot(){
  });
  let x=8,y=6,tx=x,ty=y,frame=0,last=0;
  function draw(){
+  plan(x,y);
   const [u,v]=project(x-8,y-6);
   move(bridge,...project(0,y-6));move(grip,u,v);
   spans.forEach(render=>render(x,y));
@@ -64,7 +134,7 @@ function setupRobot(){
   if(!frame){last=performance.now();frame=requestAnimationFrame(tick)}
  }
  function track(e){
-  if(reduce.matches||model.dataset.mode==='assembled'||activePart!==-1||
+  if(reduce.matches||model.dataset.mode==='assembled'&&!model.classList.contains('showPlan')||activePart!==-1||
      e.target.closest('button,aside')||!e.isPrimary)return;
   const touch=e.pointerType==='touch';
   if(touch&&e.type!=='pointerup')return;
@@ -497,4 +567,32 @@ reduce.addEventListener('change',dismissPreview);
   message.textContent=t('★ Поздравляю! Ты нашёл суперрежим. Ты крут!','★ Super mode unlocked! You rock!');
  }
  $('#lang').addEventListener('click',greeting);
+})();
+
+// A narrow PCB trace follows reading progress beneath the sticky header.
+(()=>{
+ const line=document.createElement('div');
+ line.className='readingTrace';line.setAttribute('aria-hidden','true');
+ header.append(line);
+ const sections=$$('main section[id]').filter(el=>el.parentElement.tagName==='MAIN');
+ let total=0,width=0,frame=0,track,nodes=[];
+ function measure(){
+  width=header.clientWidth;total=Math.max(1,document.documentElement.scrollHeight-innerHeight);
+  const pts=sections.map(el=>Math.round(width*(el.getBoundingClientRect().top+scrollY-header.offsetHeight)/total))
+   .filter(x=>x>20&&x<width-25);
+  let d='M0 6';
+  for(const x of pts)d+='H'+(x-13)+'l5 -5h16l5 5';
+  d+='H'+width;
+  line.innerHTML='<svg width="'+width+'" height="10"><path d="'+d+'" opacity=".14"/><path class="traced" d="'+d+'"/>'+pts.map(x=>'<circle cx="'+x+'" cy="2" r="3"/>').join('')+'</svg>';
+  track=line.querySelector('.traced');nodes=[...line.querySelectorAll('circle')];draw();
+ }
+ function draw(){
+  frame=0;const pos=width*clamp01(scrollY/total);
+  track.style.clipPath='inset(-5px '+(width-pos)+'px -5px 0)';
+  nodes.forEach(c=>c.classList.toggle('passed',+c.getAttribute('cx')<=pos));
+ }
+ addEventListener('scroll',()=>{if(!frame)frame=requestAnimationFrame(draw)},{passive:true});
+ addEventListener('resize',measure);
+ if('ResizeObserver' in window)new ResizeObserver(measure).observe(document.body);
+ measure();
 })();

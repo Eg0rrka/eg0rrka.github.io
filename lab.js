@@ -632,3 +632,59 @@ speakers.forEach((b,i)=>b.onclick=async()=>{
 $('#lang').addEventListener('click',display);
 display();
 })();
+
+// Idle behavior stays inside the secret mode. Repair a real visible UI detail,
+// then return to the play button without affecting the page layout.
+(()=>{
+ const bot=$('.helperBot'),mark=$('header .brand .bands');
+ const face=document.createElement('i');face.setAttribute('aria-hidden','true');face.className='sleepFace';
+ bot.append(face);
+ const fx=document.createElement('div');fx.className='workBot';fx.hidden=true;fx.setAttribute('aria-hidden','true');
+ fx.innerHTML='<img src="bot.svg" width="56" height="56" alt=""><b>⚒</b><i>✦</i>';
+ document.body.append(fx);
+ let sleepTimer,visit,flight,flash,busy=false,last=0;
+ function allowed(){return !bot.hidden&&!document.hidden&&!document.querySelector('dialog[open]')}
+ function wake(){
+  if(!allowed())return;
+  const now=performance.now();
+  if(last&&now-last<450&&!bot.classList.contains('asleep'))return;
+  last=now;clearTimeout(sleepTimer);bot.classList.remove('asleep');
+  sleepTimer=setTimeout(()=>{if(allowed())bot.classList.add('asleep')},30000);
+ }
+ function stop(){
+  busy=false;flight?.cancel();flash?.cancel();fx.hidden=true;bot.classList.remove('onJob');
+ }
+ function schedule(){
+  clearTimeout(visit);
+  if(!bot.hidden&&!reduce.matches)visit=setTimeout(repair,48000+Math.random()*24000);
+ }
+ function repair(){
+  schedule();
+  if(!allowed()||reduce.matches||busy||bot.matches(':hover,:focus-visible')||bot.classList.contains('asleep')||performance.now()-last<1300)return;
+  const targets=[mark,...$$('.demoArt,.pin,.speaker,.up svg')].filter(el=>{
+   if(!el||!el.getClientRects().length||getComputedStyle(el).visibility==='hidden')return false;
+   const box=el.getBoundingClientRect();
+   return box.width>0&&box.left>4&&box.right<innerWidth-75&&box.top>=(el===mark?0:header.offsetHeight)&&box.bottom<innerHeight-100;
+  });
+  if(!targets.length)return;
+  const target=targets[Math.floor(Math.random()*targets.length)],dest=target.getBoundingClientRect(),src=bot.querySelector('img').getBoundingClientRect();
+  const at=(x,y)=>'translate('+x+'px,'+y+'px)';
+  const home=at(src.left,src.top),work=at(dest.right+4,dest.top+dest.height/2-23);
+  busy=true;fx.hidden=false;bot.classList.add('onJob');
+  flight=fx.animate([{transform:home},{transform:work,offset:.29},{transform:work,offset:.71},{transform:home}],
+    {duration:3200,easing:'ease-in-out'});
+  flash=target.animate([{filter:'brightness(1)'},{filter:'brightness(1.7) drop-shadow(0 0 7px #65edff)'},{filter:'brightness(1)'}],
+    {duration:420,delay:1040,iterations:3});
+  flight.onfinish=stop;
+ }
+ for(const evt of ['pointermove','pointerdown','keydown','scroll','touchstart'])document.addEventListener(evt,wake,{passive:true});
+ for(const evt of ['resize','scroll','pointerdown','keydown'])window.addEventListener(evt,()=>{if(busy)stop()},{passive:true});
+ function reset(){
+  stop();clearTimeout(sleepTimer);clearTimeout(visit);last=0;bot.classList.remove('asleep');
+  if(allowed()){wake();schedule()}
+ }
+ document.addEventListener('super-mode',reset);
+ document.addEventListener('visibilitychange',reset);
+ reduce.addEventListener('change',reset);
+ document.querySelectorAll('dialog').forEach(d=>d.addEventListener('close',reset));
+})();
