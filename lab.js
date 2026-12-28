@@ -199,7 +199,7 @@ document.addEventListener('super-mode',e=>{
 // Follow distant pointer motion only. Keep the target still within reach.
 document.addEventListener('pointermove',e=>{
  if(bot.hidden||arcade.open||e.pointerType!=='mouse'||reduce.matches||innerWidth<760)return;
- if(e.clientY>innerHeight-180)return;
+ if(e.clientY>innerHeight-180||bot.matches('.flee,.onJob'))return;
  const distance=(1-e.clientX/innerWidth)*Math.min(220,innerWidth*.22);
  bot.style.transform='translateX(-'+Math.round(distance)+'px)';
 },{passive:true});
@@ -581,7 +581,7 @@ for(const card of document.querySelectorAll('.experience > .apartment')){
 }
 const select=q=>cinema.querySelector(q);
 const speakers=Array.from(cinema.querySelectorAll('.speaker')),buttons=Array.from(cinema.querySelectorAll('.scenes button'));
-let layout=4,solo=null,audio,dual=true;
+let layout=0,solo=null,audio,dual=false;
 const sub=select('.extraSub');
 sub.onclick=()=>{dual=!dual;solo=null;display()};
 function display(){
@@ -642,7 +642,30 @@ display();
  const fx=document.createElement('div');fx.className='workBot';fx.hidden=true;fx.setAttribute('aria-hidden','true');
  fx.innerHTML='<img src="bot.svg" width="56" height="56" alt=""><b>⚒</b><i>✦</i>';
  document.body.append(fx);
- let sleepTimer,visit,flight,flash,busy=false,last=0;
+ 
+ const paper=document.createElement('div');
+ paper.className='botPaper';paper.setAttribute('aria-hidden','true');
+ paper.innerHTML='<svg viewBox="0 0 64 36" fill="none" stroke="currentColor"><path d="M3 18H36M19 3V33M40 8H60M40 13H56M40 29H60M48 22H60"/><circle cx="19" cy="18" r="11"/><circle cx="19" cy="18" r="6"/><path stroke-width="3" d="M42 20V28M46 20V28"/></svg>';
+ bot.append(paper);
+ const battery=document.createElement('em');fx.append(battery);
+ let sleepTimer,visit,flight,flash,busy=false,last=0,activity=0,near=0,previous=0,travel=0,rest=0,returnHome;
+ document.addEventListener('pointermove',e=>{
+  if(e.pointerType!=='mouse'||bot.hidden||reduce.matches||busy||bot.matches(':focus-visible,.flee')||e.buttons)return;
+  const now=performance.now(),b=bot.getBoundingClientRect();
+  if(now<rest||Math.hypot(e.clientX-b.left-b.width/2,e.clientY-b.top-b.height/2)>115||now-previous>500){
+   near=now;travel=0;
+  }else{
+   travel+=Math.hypot(e.movementX,e.movementY);
+   if(now-near>1800&&travel>230&&allowed()){
+    stop();rest=now+10500;
+    const dx=b.left>innerWidth/2?-Math.min(245,b.left-14):Math.min(245,innerWidth-b.right-14);
+    bot.style.setProperty('--escape',dx+'px');bot.classList.add('flee');
+    returnHome=setTimeout(()=>bot.classList.remove('flee'),3400);
+   }
+  }
+  previous=now;
+ },{passive:true});
+
  function allowed(){return !bot.hidden&&!document.hidden&&!document.querySelector('dialog[open]')}
  function wake(){
   if(!allowed())return;
@@ -652,25 +675,31 @@ display();
   sleepTimer=setTimeout(()=>{if(allowed())bot.classList.add('asleep')},30000);
  }
  function stop(){
-  busy=false;flight?.cancel();flash?.cancel();fx.hidden=true;bot.classList.remove('onJob');
+  bot.classList.remove('reading');fx.classList.remove('charging');busy=false;flight?.cancel();flash?.cancel();fx.hidden=true;bot.classList.remove('onJob');
  }
  function schedule(){
   clearTimeout(visit);
-  if(!bot.hidden&&!reduce.matches)visit=setTimeout(repair,48000+Math.random()*24000);
+  if(!bot.hidden&&!reduce.matches)visit=setTimeout(repair,16500+Math.random()*6000);
  }
  function repair(){
   schedule();
-  if(!allowed()||reduce.matches||busy||bot.matches(':hover,:focus-visible')||bot.classList.contains('asleep')||performance.now()-last<1300)return;
+  if(!allowed()||reduce.matches||busy||bot.matches(':hover,:focus-visible,.flee')||bot.classList.contains('asleep')||performance.now()-last<900){if(allowed()&&!reduce.matches&&!bot.classList.contains('asleep')){clearTimeout(visit);visit=setTimeout(repair,3800)}return}
+  const job=activity++%3;
+  if(job===0){
+   busy=true;bot.classList.add('reading');
+   flight=paper.animate([{opacity:0,transform:'translateY(12px) scaleY(.1)'},{opacity:1,transform:'none',offset:.12},{opacity:1,transform:'none',offset:.88},{opacity:0,transform:'translateY(12px) scaleY(.1)'}],{duration:4200});
+   flight.onfinish=stop;return;
+  }
   const targets=[mark,...$$('.demoArt,.pin,.speaker,.up svg')].filter(el=>{
    if(!el||!el.getClientRects().length||getComputedStyle(el).visibility==='hidden')return false;
    const box=el.getBoundingClientRect();
    return box.width>0&&box.left>4&&box.right<innerWidth-75&&box.top>=(el===mark?0:header.offsetHeight)&&box.bottom<innerHeight-100;
   });
   if(!targets.length)return;
-  const target=targets[Math.floor(Math.random()*targets.length)],dest=target.getBoundingClientRect(),src=bot.querySelector('img').getBoundingClientRect();
+  const target=job===1&&targets.includes(mark)?mark:targets[Math.floor(Math.random()*targets.length)],dest=target.getBoundingClientRect(),src=bot.querySelector('img').getBoundingClientRect();
   const at=(x,y)=>'translate('+x+'px,'+y+'px)';
   const home=at(src.left,src.top),work=at(dest.right+4,dest.top+dest.height/2-23);
-  busy=true;fx.hidden=false;bot.classList.add('onJob');
+  fx.classList.toggle('charging',job===1);busy=true;fx.hidden=false;bot.classList.add('onJob');
   flight=fx.animate([{transform:home},{transform:work,offset:.29},{transform:work,offset:.71},{transform:home}],
     {duration:3200,easing:'ease-in-out'});
   flash=target.animate([{filter:'brightness(1)'},{filter:'brightness(1.7) drop-shadow(0 0 7px #65edff)'},{filter:'brightness(1)'}],
@@ -680,11 +709,59 @@ display();
  for(const evt of ['pointermove','pointerdown','keydown','scroll','touchstart'])document.addEventListener(evt,wake,{passive:true});
  for(const evt of ['resize','scroll','pointerdown','keydown'])window.addEventListener(evt,()=>{if(busy)stop()},{passive:true});
  function reset(){
-  stop();clearTimeout(sleepTimer);clearTimeout(visit);last=0;bot.classList.remove('asleep');
-  if(allowed()){wake();schedule()}
+  stop();clearTimeout(returnHome);bot.classList.remove('flee');near=previous=travel=0;clearTimeout(sleepTimer);clearTimeout(visit);last=0;bot.classList.remove('asleep');
+  if(allowed()){wake();schedule()}else if(bot.hidden)activity=0
  }
  document.addEventListener('super-mode',reset);
  document.addEventListener('visibilitychange',reset);
  reduce.addEventListener('change',reset);
  document.querySelectorAll('dialog').forEach(d=>d.addEventListener('close',reset));
+})();
+
+// Sheet dimensions and collectible component symbols.
+(()=>{
+ const items=[
+ ['.intro','Шестерня','Gear',26,'<path d="M10 2h4v3l2 1 3-2 2 3-2 3 3 1v3l-3 1 2 3-3 3-3-2-1 3h-4l-1-3-3 2-3-3 2-3-3-1v-4l3-1-2-3 3-2 3 2z"/><circle cx="12" cy="12" r="3"/>'],
+ ['#projects','Микросхема','Chip',72,'<path d="M5 5h14v14H5zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3M9 9h6v6H9z"/>'],
+ ['#skills .block','Резистор','Resistor',19,'<path d="M1 12h4m14 0h4M5 8h14v8H5zM8 8v8m4-8v8m4-8v8"/>'],
+ ['#about','Подшипник','Bearing',67,'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><path stroke-width="3" d="M12 4v2m0 12v2M4 12h2m12 0h2"/>']
+ ];
+ const stamp=document.createElement('div'),count=document.createElement('output');
+ stamp.className='wrap cadStamp';count.className='partCount';
+ $('footer').before(stamp);$('.helperBot').append(count);
+ const key='gv.parts.v1';
+ let mask=0;
+ try{mask=Number(localStorage.getItem(key))&15}catch{}
+ const rows=items.map(([selector,ru,en,pos,path],i)=>{
+  const parent=$(selector),row=document.createElement('div');
+  row.className='cadRule';
+  row.innerHTML='<span>0'+(i+1)+'</span><button type="button"><svg viewBox="0 0 24 24" aria-hidden="true">'+path+'</svg></button><b></b>';
+  parent.append(row);
+  const btn=row.querySelector('button');
+  btn.style.left=pos+'%';
+  new ResizeObserver(()=>row.querySelector('b').textContent=row.offsetWidth+' px').observe(row);
+  btn.onclick=()=>{
+   mask|=1<<i;
+   try{localStorage.setItem(key,String(mask))}catch{}
+   update();
+   if(!reduce.matches)count.animate([{scale:1},{scale:1.35},{scale:1}],{duration:480});
+  };
+  return btn;
+ });
+ function update(){
+  let n=0;
+  rows.forEach((b,i)=>{
+   const found=!!(mask&(1<<i));if(found)n++;
+   b.title=t(items[i][1],items[i][2])+(found?' ✓':'');
+   b.setAttribute('aria-label',b.title);b.disabled=found;
+  });
+  const status=n===4?t('Комплект собран','Set complete'):t('Детали','Parts');
+  count.textContent=(n===4?'✓ ':'⚙ ')+n+'/4';count.title=status;
+  stamp.innerHTML='<b>GV • 01</b><span>'+t('Георгий Васильев','Georgy Vasiliev')+'</span><span>'+status+' '+n+'/4</span><span>1:1</span>';
+ }
+ $('#lang').addEventListener('click',update);update();
+ const xy=document.createElement('div');xy.className='cadXY';xy.setAttribute('aria-hidden','true');document.body.append(xy);
+ document.addEventListener('pointermove',e=>{
+  if(!exitDraft.hidden&&e.pointerType==='mouse')xy.textContent='X '+e.clientX.toFixed(0)+'   Y '+e.clientY.toFixed(0);
+ },{passive:true});
 })();
